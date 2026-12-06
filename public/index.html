@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Guest List</title>
 <meta name="theme-color" content="#f6f4ef" id="themeColor">
 <meta name="mobile-web-app-capable" content="yes">
@@ -37,7 +37,8 @@ button{cursor:pointer}
 <body>
 
 <style>
-.top{padding:20px 0 8px}
+.top{padding:calc(20px + env(safe-area-inset-top)) env(safe-area-inset-right) 8px env(safe-area-inset-left)}
+html{background:var(--bg)}
 .top .row{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .eyebrow{font-size:12px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);display:flex;align-items:center;gap:8px}
 .eyebrow::before{content:"";width:7px;height:7px;border-radius:50%;background:#3fb96b}
@@ -68,7 +69,7 @@ button{cursor:pointer}
 </header>
 
 <style>
-main{padding:20px 0 120px}
+main{padding:20px env(safe-area-inset-right) calc(120px + env(safe-area-inset-bottom)) env(safe-area-inset-left)}
 .btn{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:500;font-size:15px;transition:border-color .2s,transform .2s;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;color:var(--ink);white-space:nowrap}
 .btn.pri{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
 @media(hover:hover){.btn:hover{border-color:var(--acc);transform:translateY(-2px)}}
@@ -206,12 +207,12 @@ button.av{padding:0;cursor:pointer}
 
 <style>
 .scrim{position:fixed;inset:0;background:rgb(0 0 0/.45);display:none;z-index:20}
-.sheet{position:fixed;left:0;right:0;bottom:0;max-height:92vh;overflow:auto;background:var(--bg);border-radius:20px 20px 0 0;padding:20px max(4vw,16px) 28px;z-index:21;display:none;max-width:760px;margin:0 auto;box-shadow:0 -10px 40px rgb(0 0 0/.25)}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-height:calc(92vh - env(safe-area-inset-top));overflow:auto;background:var(--bg);border-radius:20px 20px 0 0;padding:20px max(4vw,16px) calc(28px + env(safe-area-inset-bottom));z-index:21;display:none;max-width:760px;margin:0 auto;box-shadow:0 -10px 40px rgb(0 0 0/.25)}
 .open .scrim,.open .sheet{display:block}
 .open .sheet{animation:up .22s ease-out}
 @keyframes up{from{transform:translateY(30px);opacity:0}}
 .sheet h2{font-size:32px;margin-bottom:6px}
-.sheet .foot{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:18px;position:sticky;bottom:-28px;background:var(--bg);padding:12px 0}
+.sheet .foot{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:18px;position:sticky;bottom:calc(-28px - env(safe-area-inset-bottom));background:var(--bg);padding:12px 0 calc(12px + env(safe-area-inset-bottom))}
 .pick{display:flex;gap:12px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer;min-height:52px}
 .pick input{width:22px;height:22px;accent-color:var(--acc);flex:none}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
@@ -329,7 +330,7 @@ function pwSheet(bad){
 
 /* ---------- views ---------- */
 function render(){
-  norm();
+  norm();queueMicrotask(navSync);
   const today=new Date(),td=`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
   const up=S.events.filter(e=>!e.ended&&(!e.date||e.date>=td)).length;
   const np=ppl().length;$('eyebrow').textContent=`${up} upcoming · ${np} ${np===1?'person':'people'}`;
@@ -437,8 +438,20 @@ function bulkInviteSheet(){
 }
 
 /* ---------- sheets ---------- */
-function openSheet(html){$('sheet').innerHTML=html;$('ov').className='open';const f=$('sheet').querySelector('input,textarea');if(f&&matchMedia('(min-width:700px)').matches)f.focus()}
-function closeSheet(){$('ov').className='';render()}
+const hashFor=()=>view==='people'?'#people':(view==='event'&&cur?'#invite-'+cur:'');
+const histURL=()=>location.pathname+location.search+hashFor();
+let navOK=true,skipN=0;
+function navSync(){if(!navOK)return;try{const st=history.state||{};if(st.sheet)return;if(st.v!==view||(st.c||null)!==(cur||null))history.pushState({v:view,c:cur||null},'',histURL())}catch(x){navOK=false}}
+function openSheet(html){if(navOK&&!$('ov').className){try{history.pushState({sheet:1,v:view,c:cur||null},'')}catch(x){navOK=false}}$('sheet').innerHTML=html;$('ov').className='open';const f=$('sheet').querySelector('input,textarea');if(f&&matchMedia('(min-width:700px)').matches)f.focus()}
+function closeSheet(){$('ov').className='';try{if(navOK&&history.state&&history.state.sheet)history.replaceState({v:view,c:cur||null},'',histURL())}catch(x){}render()}
+function fromHash(){const h=location.hash.slice(1);if(h==='people')return{v:'people',c:null};const m=h.match(/^invite-([\w-]+)$/);if(m)return{v:'event',c:m[1]};return{v:'events',c:null}}
+window.addEventListener('popstate',ev=>{
+  const st=ev.state&&ev.state.v?ev.state:fromHash();
+  const hadSheet=!!$('ov').className;$('ov').className='';
+  const nv=st.v==='event'&&!S.events.some(e=>e.id===st.c)?'events':st.v;
+  if(!hadSheet&&nv===view&&(st.c||null)===(cur||null)&&skipN<3){skipN++;history.back();return}
+  skipN=0;view=nv;cur=nv==='event'?st.c:null;filter='all';if(nv!=='people'){selMode=false;sel.clear()}render();if(!hadSheet)scrollTo(0,0);
+});
 const allTags=()=>[...new Set(ppl().flatMap(x=>x.tags||[]))];
 const tagN=t=>ppl().filter(x=>(x.tags||[]).includes(t)).length;
 const tchip=t=>`<button type="button" class="tchip" data-act="tchip" data-v="${esc(t)}" aria-label="${esc(t)}, tap twice to remove">${esc(t)}</button>`;
@@ -851,6 +864,7 @@ document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&$('ov').className
     else if(ev.key==='ArrowDown'||ev.key==='ArrowUp'){const ss=[...$('tagSug').querySelectorAll('.sug')];if(!ss.length)return;ev.preventDefault();let k=ss.findIndex(x=>x.classList.contains('hi'));ss.forEach(x=>x.classList.remove('hi'));k=(k+(ev.key==='ArrowDown'?1:-1)+ss.length)%ss.length;ss[k].classList.add('hi')}
     else disarm()}});
 applyTheme();
+{const h=fromHash();if(h.v==='people')view='people';else if(h.v==='event'){view='event';cur=h.c}try{history.replaceState({v:view,c:cur||null},'',location.href)}catch(x){navOK=false}}
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme)}catch(x){}
 const hosted=!window.claude&&/^https?:$/.test(location.protocol);
 if(hosted){const l=document.createElement('link');l.rel='manifest';l.href='/manifest.webmanifest';document.head.appendChild(l);
