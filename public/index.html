@@ -615,7 +615,7 @@ async function hcCanvas(e){
   const c=counts(e),py=plusC(e,'yes'),pm=plusC(e,'maybe');
   const ids=Object.keys(e.guests).filter(P).sort((a,b)=>P(a).name.localeCompare(P(b).name));
   const YOU='__you';
-  const nm=k=>{if(k===YOU)return (hostName()||'You')+' (host)';const po=plusOf(e,k);return P(k).name+(po.length?' + '+po.map(x=>P(x).name).join(', '):'')};
+  const nm=k=>{if(k===YOU)return hostName()||'Host';const po=plusOf(e,k);return P(k).name+(po.length?' + '+po.map(x=>P(x).name).join(', '):'')};
   const hs=ids.filter(k=>!isPO(e,k));const secs=[['Going',C.yes,[...(e.me==='yes'?[YOU]:[]),...hs.filter(k=>e.guests[k].st==='yes')]],['Maybe',C.maybe,[...(e.me==='maybe'?[YOU]:[]),...hs.filter(k=>e.guests[k].st==='maybe')]],["Can't make it",C.no,[...(e.me==='no'?[YOU]:[]),...hs.filter(k=>e.guests[k].st==='no')]],['No reply yet',C.wait,hs.filter(k=>['sent','none'].includes(e.guests[k].st))]].filter(x=>x[2].length);
   const wrap=(x,t,mw)=>{const out=[];let line='';for(const w of String(t).split(/\s+/)){const tr=line?line+' '+w:w;if(line&&x.measureText(tr).width>mw){out.push(line);line=w}else line=tr}if(line)out.push(line);return out};
   const fit=(x,t,mw)=>{if(x.measureText(t).width<=mw)return t;while(t.length>1&&x.measureText(t+'…').width>mw)t=t.slice(0,-1);return t+'…'};
@@ -627,7 +627,7 @@ async function hcCanvas(e){
     y+=40;const boxes=[[c.yes+meN(e),'coming',C.yes],[c.maybe+(e.me==='maybe'?1:0),'maybe',C.maybe],[c.no+(e.me==='no'?1:0),"can't",C.no],[c.sent+c.none,'no reply',C.wait]];
     const bw=(W-2*pad-3*16)/4,bh=150;
     boxes.forEach(([n,l,col],i)=>{const bx=pad+i*(bw+16);if(draw){x.fillStyle=C.card;x.strokeStyle=C.line;x.lineWidth=2;x.beginPath();x.roundRect(bx,y,bw,bh,22);x.fill();x.stroke();x.fillStyle=col;x.font=`84px ${SERIF}`;x.fillText(String(n),bx+22,y+88);x.fillStyle=C.mut;x.font=`500 24px ${SANS}`;x.fillText(l,bx+24,y+126)}});
-    y+=bh;{const inc=[ME[e.me]&&e.me!=='no'?'you':'',py+pm?`${py+pm} plus-one${py+pm===1?'':'s'}`:''].filter(Boolean);if(inc.length){y+=40;x.font=`26px ${SANS}`;x.fillStyle=C.mut;if(draw)x.fillText('Includes '+inc.join(' and '),pad,y)}}
+    y+=bh;{const inc=['',py+pm?`${py+pm} plus-one${py+pm===1?'':'s'}`:''].filter(Boolean);if(inc.length){y+=40;x.font=`26px ${SANS}`;x.fillStyle=C.mut;if(draw)x.fillText('Includes '+inc.join(' and '),pad,y)}}
     const colW=(W-2*pad-32)/2;
     for(const [title,col,list] of secs){
       y+=64;if(draw){x.fillStyle=col;x.beginPath();x.arc(pad+8,y-10,8,0,7);x.fill()}
@@ -892,7 +892,7 @@ document.addEventListener('click',async ev=>{
   else if(a==='hcShare'){try{const f=new File([hcBlob],'headcount.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:E().title});else toast('Sharing isn\'t available here. Press and hold the image instead.')}catch(e){if(e.name!=='AbortError')toast('Sharing isn\'t available here. Press and hold the image instead.')}}
   else if(a==='hcCopy'){try{await navigator.clipboard.write([new ClipboardItem({'image/png':hcBlob})]);toast('Image copied')}catch(e){toast('Copy isn\'t available here. Press and hold the image instead.')}}
   else if(a==='copyList'){const e=E(),c=counts(e),line=k=>Object.keys(e.guests).filter(x=>P(x)&&e.guests[x].st===k&&!isPO(e,x)).map(x=>{const po=plusOf(e,x);return P(x).name+(po.length?' + '+po.map(y=>P(y).name).join(', '):'')}).join(', ')||'none';
-    const txt=`${e.title} (${fmtWhen(e)})\nGoing (${c.yes+meN(e)}): ${[e.me==='yes'?(hostName()||'You'):'',line('yes')].filter(x=>x&&x!=='none').join(', ')||'none'}\nMaybe (${c.maybe+(e.me==='maybe'?1:0)}): ${[e.me==='maybe'?(hostName()||'You'):'',line('maybe')].filter(x=>x&&x!=='none').join(', ')||'none'}\nCan't (${c.no+(e.me==='no'?1:0)}): ${[e.me==='no'?(hostName()||'You'):'',line('no')].filter(x=>x&&x!=='none').join(', ')||'none'}\nNo reply (${c.sent+c.none}): ${[line('sent'),line('none')].filter(x=>x!=='none').join(', ')||'none'}`;
+    const txt=`${e.title} (${fmtWhen(e)})\nGoing (${c.yes+meN(e)}): ${[e.me==='yes'?(hostName()||'Host'):'',line('yes')].filter(x=>x&&x!=='none').join(', ')||'none'}\nMaybe (${c.maybe+(e.me==='maybe'?1:0)}): ${[e.me==='maybe'?(hostName()||'Host'):'',line('maybe')].filter(x=>x&&x!=='none').join(', ')||'none'}\nCan't (${c.no+(e.me==='no'?1:0)}): ${[e.me==='no'?(hostName()||'Host'):'',line('no')].filter(x=>x&&x!=='none').join(', ')||'none'}\nNo reply (${c.sent+c.none}): ${[line('sent'),line('none')].filter(x=>x!=='none').join(', ')||'none'}`;
     toast(await copy(txt)?'Headcount copied':'Copy failed')}
   else if(a==='backup'){toast(await copy(JSON.stringify(S))?'Backup copied':'Copy failed')}
   else if(a==='doImport'){const raw=$('paste').value.trim();
