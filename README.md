@@ -73,8 +73,9 @@ The installed app opens full screen and keeps working offline with the copy save
 
 ## Your data
 
-- Everything (people, invites, templates, history) is stored in **Workers KV in your own Cloudflare account**, plus a local copy in your browser so it loads fast.
-- A daily backup is kept for 30 days (`backup:YYYY-MM-DD` keys).
+- Everything (people, invites, templates, history) is stored in a **Cloudflare D1 database in your own account**, plus a local copy in your browser so it loads fast. It's created automatically on the first deploy.
+- A daily backup is kept for 30 days (the `backups` table). You can browse both tables in the dashboard under **Storage & databases → D1**.
+- Changes save a few seconds after you stop editing, and right away when you leave the app, so the free plan's limits are never close.
 - Messages are sent from **your** Messages, Instagram or Snapchat apps. Nothing is sent through a server.
 - To move your data between copies, open the menu (☰) and use **Copy full backup**, then paste it into **Import** on the other copy.
 

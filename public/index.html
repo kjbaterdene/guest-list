@@ -312,16 +312,28 @@ const isPO=(e,k)=>{const o=e.guests[k]&&e.guests[k].of;return !!(o&&e.guests[o]&
 function plusC(e,st){let n=0;for(const k in e.guests){const g=e.guests[k];if(P(k)&&g.of&&g.st===st)n++}return n}
 
 /* ---------- storage ---------- */
+// Saving: changes are kept on this device right away and sent to the server a few seconds after the
+// last change, only when something actually changed (the free Workers KV plan allows 1,000 writes a day).
+let lastSent=null,pending=false;
+const SAVE_DELAY=4000;
 function save(){
-  $('saveSt').textContent='Saving…';
-  clearTimeout(saveT);
-  saveT=setTimeout(async()=>{
-    try{localStorage.setItem('guestlist',JSON.stringify(S))}catch(e){}
-    if(api){try{const r=await fetch('/api/state',{method:'PUT',headers:{'content-type':'application/json',authorization:'Bearer '+api},body:JSON.stringify(S)});$('saveSt').textContent=r.ok?'Synced':(r.status===401?'Sign in to sync':'Not synced')}catch(e){$('saveSt').textContent='Offline'}}
-    else if(docRef){try{await docRef.set({json:JSON.stringify(S),at:Date.now()});$('saveSt').textContent='Saved'}catch(e){$('saveSt').textContent='Not synced'}}
-    else $('saveSt').textContent='On this device';
-  },500);
+  try{localStorage.setItem('guestlist',JSON.stringify(S))}catch(e){}
+  pending=true;$('saveSt').textContent=api||docRef?'Saving…':'On this device';
+  clearTimeout(saveT);saveT=setTimeout(()=>flush(false),SAVE_DELAY);
 }
+async function flush(leaving){
+  clearTimeout(saveT);if(!pending)return;pending=false;
+  const body=JSON.stringify(S);
+  try{localStorage.setItem('guestlist',body)}catch(e){}
+  if(body===lastSent){$('saveSt').textContent=api?'Synced':'Saved';return}
+  if(api){try{const r=await fetch('/api/state',{method:'PUT',keepalive:leaving&&body.length<60000,headers:{'content-type':'application/json',authorization:'Bearer '+api},body});
+      if(r.ok)lastSent=body;$('saveSt').textContent=r.ok?'Synced':(r.status===401?'Sign in to sync':'Not synced');if(!r.ok)pending=true}catch(e){pending=true;$('saveSt').textContent='Offline'}}
+  else if(docRef){try{await docRef.set({json:body,at:Date.now()});lastSent=body;$('saveSt').textContent='Saved'}catch(e){pending=true;$('saveSt').textContent='Not synced'}}
+  else $('saveSt').textContent='On this device';
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush(true)});
+window.addEventListener('pagehide',()=>flush(true));
+window.addEventListener('online',()=>{if(pending)flush(false)});
 async function load(){
   try{const l=localStorage.getItem('guestlist');if(l)S=JSON.parse(l)}catch(e){}
   render();
@@ -335,7 +347,7 @@ async function load(){
     const snap=await ref.get();
     clearTimeout(timer);docRef=ref;
     const d=snap&&(typeof snap.data==='function'?snap.data():snap);
-    if(d&&d.json){S=JSON.parse(d.json);render()}else if(S.people.length||S.events.length){save()}
+    if(d&&d.json){S=JSON.parse(d.json);lastSent=d.json;render()}else if(S.people.length||S.events.length){save()}
     $('saveSt').textContent='Synced';
   }catch(e){clearTimeout(timer);$('saveSt').textContent='On this device'}
 }
@@ -348,7 +360,7 @@ async function apiLoad(tok){
     if(r.status===401){pwSheet(true);$('saveSt').textContent='Sign in to sync';return}
     if(!r.ok){$('saveSt').textContent='On this device';return}
     api=tok;try{localStorage.setItem('gl_token',tok)}catch(e){}
-    const d=await r.json();
+    const d=await r.json();lastSent=JSON.stringify(d);
     if(d&&Array.isArray(d.people)){S=d;render()}else if(S.people.length||S.events.length)save();
     $('saveSt').textContent='Synced';
   }catch(e){$('saveSt').textContent='Offline'}

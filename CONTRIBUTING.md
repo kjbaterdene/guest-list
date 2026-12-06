@@ -26,6 +26,6 @@ If you add a new kind of sticky header or footer, make `keepVisible()` aware of 
 
 ## Other notes
 
-- The whole app is `public/index.html`. The Worker (`src/index.js`) only serves files and stores data at `/api/state`.
+- The whole app is `public/index.html`. The Worker (`src/index.js`) only serves files and stores data at `/api/state`, in a D1 database (binding `DB`). The `GUESTLIST` KV binding is only read once, to copy data saved before the move to D1.
 - Keep `public/sw.js` away from `/api/`, so data always goes straight to the network.
 - Screenshots in `docs/` use made-up sample data only.
