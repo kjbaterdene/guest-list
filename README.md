@@ -87,3 +87,5 @@ npm run dev
 ```
 
 The whole app is one file, `public/index.html`. The Worker that stores your data is `src/index.js`.
+
+Changing a text field? Read [CONTRIBUTING.md](CONTRIBUTING.md) first: every input has to pass the keyboard check in `tests/keyboard-check.mjs`.

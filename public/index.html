@@ -137,7 +137,18 @@ label.f{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
 .seg{display:flex;gap:6px;flex-wrap:wrap}
 .seg button{flex:1;min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:15px}
 .seg button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-.mepill{display:inline-flex;align-items:center;gap:8px;margin-top:10px;min-height:34px;padding:0 14px;border-radius:99px;border:1px solid color-mix(in srgb,var(--c) 40%,var(--line));background:color-mix(in srgb,var(--c) 10%,var(--card));color:var(--ink);font-size:14px;font-weight:500}
+.arow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 0;border-top:1px solid var(--line)}
+.arow.guest{display:flex}.arow.skipped .nm,.arow.skipped .handles{opacity:.55}
+.attseg{display:inline-flex;gap:4px;margin-left:auto}
+.attseg button{min-height:36px;padding:0 11px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:13px;font-weight:600;color:var(--mut)}
+.attseg .a-came[aria-pressed=true]{background:var(--yes);border-color:var(--yes);color:#fff}
+.attseg .a-no[aria-pressed=true]{background:var(--no);border-color:var(--no);color:#fff}
+.attseg .a-skip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.isearch{margin:2px 0 4px}
+body.searching main{padding-bottom:85vh}
+.gsec[hidden],.guest[hidden]{display:none!important}
+.merow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}.merow .grow{flex:1}
+.mepill{display:inline-flex;align-items:center;gap:8px;min-height:34px;padding:0 14px;border-radius:99px;border:1px solid color-mix(in srgb,var(--c) 40%,var(--line));background:color-mix(in srgb,var(--c) 10%,var(--card));color:var(--ink);font-size:14px;font-weight:500}
 .mepill .dot{margin:0}
 .stat em{display:block;font:500 11px/1.2 Inter,sans-serif;font-style:normal;color:var(--acc);margin-top:2px}
 .stat.you{border-color:color-mix(in srgb,var(--acc) 45%,var(--line))}
@@ -164,7 +175,15 @@ details.msg summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;
 .person{display:flex;gap:12px;align-items:center;padding:12px;margin:3px -12px;border-radius:16px;position:relative;transition:background .15s}
 .person+.person::before{content:"";position:absolute;left:12px;right:12px;top:-3px;height:1px;background:var(--line)}
 .person.on::before,.person.on+.person::before,.pk:has(input:checked)::before,.pk:has(input:checked)+.pk::before{opacity:0}
-.av{flex:none;width:42px;height:42px;border-radius:50%;background:var(--card);border:1px solid var(--line);color:var(--acc);display:grid;place-items:center;font:italic 22px/1 var(--serif)}
+.av{flex:none;width:42px;height:42px;border-radius:50%;background:var(--card);border:1px solid var(--line);color:var(--acc);display:grid;place-items:center;font:italic 22px/1 var(--serif);overflow:hidden}
+.av:has(.dotav){border-color:transparent}
+.dotav{width:100%;height:100%}.dotav .bg{fill:light-dark(hsl(var(--h) 72% 92%),hsl(var(--h) 32% 19%))}.dotav circle{fill:light-dark(hsl(var(--h) 62% 42%),hsl(var(--h) 72% 68%))}
+.nnote{font-weight:400;color:var(--mut);white-space:nowrap}
+.nnote i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--acc);margin:0 7px 0 8px;vertical-align:3px}
+.at{display:flex;align-items:center;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.at:focus-within{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 18%,transparent)}
+.at span{padding-left:12px;color:var(--mut);font-size:16px}
+.at input{border:0!important;background:transparent!important;box-shadow:none!important;outline:0;padding-left:4px!important}
 .person .info{flex:1}
 .plus{display:inline-block;font:600 12px/1 Inter,sans-serif;background:var(--acc);color:var(--onacc);border-radius:99px;padding:4px 7px;vertical-align:2px}
 .stat small{font:500 14px/1 Inter,sans-serif;margin-left:2px}
@@ -201,7 +220,7 @@ button.av{padding:0;cursor:pointer}
 .person.on .av .ini,.pk:has(input:checked) .av .ini{display:none}.person.on .av .chk,.pk:has(input:checked) .av .chk{display:block}
 .vh{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
 
-.bulk{position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--ink);color:var(--bg);padding:12px max(4vw,16px) calc(12px + env(safe-area-inset-bottom))}
+.bulk{position:fixed;left:0;right:0;bottom:var(--kb,0px);z-index:15;background:var(--ink);color:var(--bg);padding:12px max(4vw,16px) calc(12px + env(safe-area-inset-bottom))}
 .bulk .in{max-width:760px;margin:0 auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .bulk b{margin-right:auto}
 .bulk .btn{background:transparent;color:var(--bg);border-color:color-mix(in srgb,var(--bg) 35%,transparent)}
@@ -224,7 +243,7 @@ button.av{padding:0;cursor:pointer}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.chip[aria-pressed=true] .mut{color:inherit;opacity:.7}
 .big{font-size:40px;margin:4px 0 2px}
 .step{font-size:14px;color:var(--mut)}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-size:15px;z-index:40;max-width:90vw;display:none}
+.toast{position:fixed;left:50%;bottom:calc(24px + var(--kb,0px) + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-size:15px;z-index:40;max-width:90vw;display:none}
 </style>
 <div id="ov"><div class="scrim" data-act="close"></div><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
 <div class="toast" id="toast" role="status"></div>
@@ -241,7 +260,7 @@ const ppl=()=>S.people.filter(p=>!p.ext);
 const todayStr=()=>{const t=new Date();return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`};
 const fmtDay=ds=>{if(!ds)return'';const [y,m,d]=ds.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})};
 let pastOpen=false;
-function hist(pid){return S.events.filter(e=>e.ended&&e.guests[pid]).sort((a,b)=>b.ended.localeCompare(a.ended)).map(e=>({e,g:e.guests[pid]}))}
+function hist(pid){return S.events.filter(e=>e.ended&&e.guests[pid]&&!e.guests[pid].excl).sort((a,b)=>b.ended.localeCompare(a.ended)).map(e=>({e,g:e.guests[pid]}))}
 function histSum(pid){const h=hist(pid);return {n:h.length,c:h.filter(x=>x.g.came).length}}
 function histLabel(g){return g.came?'Came':g.st==='yes'?"Said yes, didn't come":g.st==='maybe'?'Maybe, didn\'t come':g.st==='no'?"Couldn't make it":'No reply'}
 const ICONS={auto:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>',light:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',dark:'<svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>'};
@@ -254,7 +273,7 @@ const tr=v=>String(v??'').replace(/\s+/g,' ').trim();
 function norm(){for(const x of [...S.events,...(S.templates||[])]){for(const f of ['title','where'])if(typeof x[f]==='string'&&x[f]!==tr(x[f]))x[f]=tr(x[f]);for(const g of Object.values(x.guests&&!Array.isArray(x.guests)?x.guests:{})){delete g.plus;delete g.plusNames;delete g.msg}delete x.plus;delete x.customs}for(const p of S.people)if(p.name!==tr(p.name))p.name=tr(p.name);
   for(const e of S.events)if(!e.ended)for(const k in e.guests){const g=e.guests[k];if(g.of&&e.guests[g.of])g.st=e.guests[g.of].st}for(const x of [...S.events,...(S.templates||[])])if(x.msg)x.msg=x.msg.replace('{when}{where}','{when} at {where}').replace(/\{plusone\}/g,'').replace(/[ \t]+$/gm,'')}
 const varChips=t=>`<div class="vars" aria-label="Variables">${VARS.map(v=>`<button type="button" class="var" data-act="insVar" data-t="${t}" data-v="{${v}}">{${v}}</button>`).join('')}</div>`;
-const visPeople=()=>{const ql=q.toLowerCase();return ppl().filter(p=>(!gf||(p.tags||[]).includes(gf))&&(!ql||[p.name,p.phone,p.ig,p.snap,...(p.tags||[])].join(' ').toLowerCase().includes(ql)))};
+const visPeople=()=>{const ql=q.toLowerCase();return ppl().filter(p=>(!gf||(p.tags||[]).includes(gf))&&(!ql||[p.name,p.note,p.phone,p.ig,p.snap,...(p.tags||[])].join(' ').toLowerCase().includes(ql)))};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,10);
@@ -262,7 +281,9 @@ const ios=/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent)&&'ontouchend' i
 const P=id=>S.people.find(p=>p.id===id);
 const E=()=>S.events.find(e=>e.id===cur);
 const first=n=>String(n||'').trim().split(/\s+/)[0]||'';
-const clean=h=>String(h||'').trim().replace(/^@/,'').replace(/^https?:\/\/(www\.)?(instagram|snapchat)\.com\/(add\/)?/i,'').replace(/\/.*$/,'');
+const clean=h=>{let v=String(h||'').trim().replace(/^https?:\/\//i,'').replace(/^(www\.|m\.)/i,'');
+  v=v.replace(/^(instagram\.com|instagr\.am|snapchat\.com|story\.snapchat\.com)\/(add\/|_u\/|u\/|p\/[^/]+\/?$)?/i,'');
+  v=v.split(/[\/?#\s]/)[0].replace(/^@+/,'');return v};
 
 function fmtTime(t){if(!t)return'';const [h,m]=t.split(':').map(Number);const d=new Date();d.setHours(h,m,0,0);return d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit',hour12:true})}
 function fmtWhen(e){
@@ -342,6 +363,7 @@ function render(){
   $('tabEvents').setAttribute('aria-selected',view!=='people');
   $('tabPeople').setAttribute('aria-selected',view==='people');
   $('view').innerHTML=view==='people'?vPeople():view==='event'&&E()?vEvent():vEvents();
+  if(view==='event')iFilter();
 }
 function meter(c,tot){const segs=ORDER.filter(k=>c[k]).map(k=>[ST[k].c,c[k]/tot*100]);
   if(segs.length===1)return `<div class="meter"><i style="width:100%;background:${segs[0][0]}"></i></div>`;
@@ -359,14 +381,15 @@ function vEvents(){
     return `<button class="card ev" data-act="openEvent" data-id="${e.id}" data-hold="event" data-hid="${e.id}"><h3>${esc(e.title||'Untitled')}</h3><div class="mut sm">${esc(fmtWhen(e))}${e.where?' · '+esc(e.where):''}</div>${tot?meter(c,tot):'<p class="mut sm">No guests yet</p>'}${tot?`<div class="counts">${ORDER.filter(k=>c[k]).map(k=>`<span><i class="dot" style="background:${ST[k].c}"></i>${c[k]} ${ST[k].l}</span>`).join('')}</div>`:''}</button>`}).join('')+pastHtml;
 }
 function vPast(e){
-  const ids=Object.keys(e.guests).filter(P).sort((a,b)=>(e.guests[b].came?1:0)-(e.guests[a].came?1:0)||P(a).name.localeCompare(P(b).name));
-  const came=ids.filter(k=>e.guests[k].came);
+  const rank=g=>g.excl?2:g.came?0:1;
+  const ids=Object.keys(e.guests).filter(P).sort((a,b)=>rank(e.guests[a])-rank(e.guests[b])||P(a).name.localeCompare(P(b).name));
+  const came=ids.filter(k=>e.guests[k].came&&!e.guests[k].excl),counted=ids.filter(k=>!e.guests[k].excl);
   return `<div class="ehead"><button class="btn ghost sm" data-act="tab" data-v="events" style="padding-left:0">‹ All invites</button>
   <div class="ended">Ended ${esc(fmtDay(e.ended))}</div><h2>${esc(e.title||'Untitled')}</h2><div class="mut">${esc(fmtWhen(e))}${e.where?' · '+esc(e.where):''}</div>
   <div class="bar" style="margin-top:12px"><button class="btn" data-act="reopen">Reopen</button><button class="btn" data-act="hcImg">Headcount image</button><button class="btn" data-act="saveTpl">Save as template</button></div></div>
-  <div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="stat"><b style="color:var(--yes)">${came.length}</b><span>Came</span></div><div class="stat"><b>${ids.length}</b><span>Invited</span></div></div>
-  <p class="hint">Tap <b>Came</b> to fix who showed up. This feeds each person's attendance history.</p>
-  ${ids.map(k=>{const p=P(k),g=e.guests[k],host=g.of&&P(g.of);return `<div class="guest prow"><div><div class="nm">${host?'<span class="po">+1</span> ':''}${esc(p.name)}</div><div class="handles">${host?`With ${esc(host.name)} · `:''}RSVP: ${ST[g.st].l}</div></div><button class="came" data-act="cameTog" data-id="${k}" aria-pressed="${!!g.came}">${g.came?'✓ Came':'Came?'}</button></div>`}).join('')}
+  <div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="stat"><b style="color:var(--yes)">${came.length}</b><span>Came</span></div><div class="stat"><b>${counted.length}</b><span>Counted${ids.length>counted.length?` · ${ids.length-counted.length} not`:''}</span></div></div>
+  <p class="hint">Fix who showed up here. <b>Don't count</b> leaves that person's attendance history alone.</p>
+  ${ids.map(k=>{const p=P(k),g=e.guests[k],host=g.of&&P(g.of);return `<div class="guest arow${g.excl?' skipped':''}"><div><div class="nm">${host?'<span class="po">+1</span> ':''}${esc(p.name)}${ndot(p)}</div><div class="handles">${host?`With ${esc(host.name)} · `:''}RSVP: ${ST[g.st].l}</div></div>${attSeg(k,attOf(g))}</div>`}).join('')}
   <div class="bar" style="margin-top:20px"><button class="btn sm ghost" data-act="delEvent" style="color:var(--no)">Delete event</button></div>`;
 }
 function vEvent(){
@@ -378,19 +401,24 @@ function vEvent(){
   const sample=Object.keys(e.guests).map(P).filter(Boolean)[0]||{name:'Alex'};
   return `<div class="ehead"><button class="btn ghost sm" data-act="tab" data-v="events" style="padding-left:0">‹ All invites</button>
   <h2>${esc(e.title||'Untitled')}</h2><div class="mut">${esc(fmtWhen(e))}${e.where?' · '+esc(e.where):''}</div>
-  ${mePill(e)}
+  <div class="merow">${mePill(e)}${tot?'<span class="grow"></span><button class="btn sm" data-act="hcImg">Headcount</button><button class="btn sm" data-act="endEv">End event</button>':''}</div>
   <div class="bar" style="margin-top:12px"><button class="btn pri" data-act="sendAll" ${toSend(e)?'':'disabled style="opacity:.5"'}>Send invites${toSend(e)?` (${toSend(e)} left)`:''}</button>${Object.keys(e.guests).some(k=>P(k)&&!isPO(e,k)&&['yes','maybe','sent'].includes(e.guests[k].st))?'<button class="btn" data-act="sendUpd">Send update</button>':''}<button class="btn" data-act="addGuests">+ Add guests</button><button class="btn" data-act="editEvent">Edit details &amp; message</button>${tot?'':'<button class="btn" data-act="saveTpl">Save as template</button>'}</div></div>
   ${tot?`<div class="stats">${[['all','Invited',tot],['yes','Going',c.yes],['maybe','Maybe',c.maybe],['no',"Can't",c.no],['sent','Waiting',c.sent]].map(([k,l,n])=>{const you=meIs(e,k);return `<button class="stat${you?' you':''}" aria-pressed="${filter===k}" data-act="filter" data-v="${k}"><b style="color:${k==='all'?'var(--ink)':ST[k].c}">${n+(you?1:0)}</b><span>${l}</span></button>`}).join('')}</div><p class="headcount"><b>${c.yes+meN(e)} coming</b>${(()=>{const x=[e.me==='yes'?'you':'',plusC(e,'yes')?`${plusC(e,'yes')} plus-one${plusC(e,'yes')===1?'':'s'}`:''].filter(Boolean);return x.length?` (incl. ${x.join(' and ')})`:''})()}${c.maybe+(e.me==='maybe'?1:0)?` · ${c.maybe+(e.me==='maybe'?1:0)} maybe${e.me==='maybe'?' (incl. you)':''}`:''}</p>`:''}
+  ${tot?`<input type="search" id="iSearch" class="isearch" placeholder="Search guests by name, note or handle" value="${esc(iq)}" aria-label="Search guests" autocomplete="off"><p class="mut sm" id="iNone" hidden>No guests match.</p>`:''}
   ${!tot?`<div class="empty"><h2>Who's invited?</h2><p class="mut">Pick people from your list, or by group.</p><div class="bar"><button class="btn pri" data-act="addGuests">Add guests</button></div></div>`:
   ids.length?groups(e,ids):`<p class="mut">Nobody here yet.</p>`}
-  ${tot?`<div class="bar" style="margin-top:20px"><button class="btn sm pri" data-act="endEv">End event</button><button class="btn sm" data-act="hcImg">Headcount image</button><button class="btn sm ghost" data-act="copyList">Copy as text</button><button class="btn sm" data-act="saveTpl">Save as template</button><button class="btn sm ghost" data-act="delEvent" style="color:var(--no)">Delete invite</button></div>`:''}`;
+  ${tot?`<div class="bar" style="margin-top:20px"><button class="btn sm ghost" data-act="copyList">Copy headcount as text</button><button class="btn sm" data-act="saveTpl">Save as template</button><button class="btn sm ghost" data-act="delEvent" style="color:var(--no)">Delete invite</button></div>`:''}`;
 }
 const ME={yes:["You're going",'var(--yes)'],maybe:['You might go','var(--may)'],no:["You're not going",'var(--no)']};
 function mePill(e){const m=ME[e.me];return `<button class="mepill" data-act="editEvent" style="--c:${m?m[1]:'var(--mut)'}"><i class="dot" style="background:${m?m[1]:'var(--line)'}"></i>${m?m[0]:'Are you going? Set it in Edit'}</button>`}
 const meN=e=>e.me==='yes'?1:0;
 const meIs=(e,k)=>k==='all'?!!ME[e.me]:e.me===k;
+let iq='';
+function iFilter(){const box=$('iSearch');if(!box)return;const q=tr(iq).toLowerCase();let any=false;
+  for(const sec of document.querySelectorAll('.gsec')){let vis=0;for(const r of sec.querySelectorAll('.guest')){const on=!q||r.dataset.s.includes(q);r.hidden=!on;if(on)vis++}sec.hidden=!vis;if(vis)any=true}
+  const n=$('iNone');if(n)n.hidden=any||!q}
 function groups(e,ids){
-  const G=[['yes','Going'],['maybe','Maybe'],['no',"Can't"],['sent','Waiting for a reply'],['none','Not sent yet']];
+  const G=[['sent','Waiting for a reply'],['yes','Going'],['maybe','Maybe'],['no',"Can't"],['none','Not sent yet']];
   return G.map(([k,l])=>{const m=ids.filter(x=>e.guests[x].st===k&&!isPO(e,x));if(!m.length)return'';const pl=m.reduce((n,x)=>n+plusOf(e,x).length,0);
     return `<section class="gsec" style="--c:${ST[k].c}"><h3 class="grp"><i class="dot" style="background:${ST[k].c}"></i>${l}<span>${m.length}${pl?` +${pl}`:''}</span></h3>${m.map(x=>gRow(e,x)).join('')}</section>`}).join('');
 }
@@ -408,12 +436,21 @@ function gRow(e,k){
   const p=P(k),g=e.guests[k],s=ST[g.st];
   const host=g.of&&P(g.of);
   const po=plusOf(e,k);
-  return `<div class="guest" data-hold="guest" data-hid="${k}"><div><div class="nm">${esc(p.name)}${po.length?` <span class="po">+${po.length}</span>`:''}</div><div class="handles">${p.ext?'Not in People · ':''}${handles(p)}</div>
+  return `<div class="guest" data-hold="guest" data-hid="${k}" data-s="${esc([p.name,p.note,p.phone,p.ig,p.snap,...po.map(x=>P(x).name)].filter(Boolean).join(' ').toLowerCase())}"><div><div class="nm">${esc(p.name)}${ndot(p)}${po.length?` <span class="po">+${po.length}</span>`:''}</div><div class="handles">${p.ext?'Not in People · ':''}${handles(p)}</div>
   ${po.length?`<div class="pos">${po.map(x=>`<span class="pochip"><span>+1 ${esc(P(x).name)}</span><button data-act="rmPlus" data-id="${x}" aria-label="Remove ${esc(P(x).name)}">×</button></span>`).join('')}</div>`:''}</div>
   <div class="acts">${sendBtns(p,k)}<button class="btn sm" data-act="addPlus" data-id="${k}">+ Plus-one</button></div><div class="rline"><button class="btn sm ghost" data-act="rmGuest" data-id="${k}" style="color:var(--no)">Remove</button><span class="rsvp" role="group" aria-label="RSVP for ${esc(p.name)}">${['yes','maybe','no'].map(x=>`<button data-act="rsvp" data-id="${k}" data-s="${x}" aria-pressed="${g.st===x}">${ST[x].l}</button>`).join('')}</span></div></div>`;
 }
-function pInfo(p){const h=histSum(p.id);return `<div class="info"><div style="font-weight:600">${esc(p.name)}</div><div class="handles">${handles(p)}</div>${h.n?`<div class="att${h.c?'':' zero'}">Came to ${h.c} of ${h.n} past event${h.n===1?'':'s'}</div>`:''}${(p.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>`}
-const ini=p=>esc(first(p.name).charAt(0).toUpperCase()||'?');
+const ndot=p=>p&&tr(p.note)?`<span class="nnote"><i aria-hidden="true"></i>${esc(p.note)}</span>`:'';
+function pInfo(p){const h=histSum(p.id);return `<div class="info"><div style="font-weight:600">${esc(p.name)}${ndot(p)}</div><div class="handles">${handles(p)}</div>${h.n?`<div class="att${h.c?'':' zero'}">Came to ${h.c} of ${h.n} past event${h.n===1?'':'s'}</div>`:''}${(p.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>`}
+function hsh(str){let h=2166136261;for(const ch of String(str))h=Math.imul(h^ch.charCodeAt(0),16777619);return h>>>0}
+const AVC=new Map();
+function ini(p){const key=p.id||p.name;if(AVC.has(key))return AVC.get(key);
+  let h=hsh(key);const rnd=()=>{h^=h<<13;h^=h>>>17;h^=h<<5;h>>>=0;return h/4294967296};
+  const hue=Math.floor(rnd()*12)*30+Math.floor(rnd()*14);const dots=[];
+  for(let y=0;y<5;y++)for(let x=0;x<3;x++){if((x===0&&(y===0||y===4)))continue;if(rnd()<.56){const r=rnd()<.3?.66:.92;dots.push([x,y,r]);if(x<2)dots.push([4-x,y,r])}}
+  if(dots.length<5)dots.push([2,2,.95],[1,1,.7],[3,1,.7],[1,3,.7],[3,3,.7]);
+  const svg=`<svg class="ini dotav" viewBox="-1.6 -1.6 13.2 13.2" style="--h:${hue}" aria-hidden="true"><rect class="bg" x="-2" y="-2" width="14" height="14"/>${dots.map(([x,y,r])=>`<circle cx="${1+x*2}" cy="${1+y*2}" r="${r}"/>`).join('')}</svg>`;
+  AVC.set(key,svg);return svg}
 function bulkBar(list){return `<div class="bulk"><div class="in"><b>${sel.size} selected</b><button class="btn sm" data-act="selAll">${list.length&&list.every(p=>sel.has(p.id))?'Select none':'Select all'}</button><button class="btn sm" data-act="bulkGroup" ${sel.size?'':'disabled'}>Groups</button><button class="btn sm" data-act="bulkInvite" ${sel.size?'':'disabled'}>Invite to…</button><button class="btn sm" data-act="bulkDel" ${sel.size?'':'disabled'} style="color:var(--no)">Delete</button></div></div>`}
 function vPeople(){
   const tags=[...new Set(ppl().flatMap(p=>p.tags||[]))].sort();
@@ -468,6 +505,7 @@ function tagSug(){
   m.sort((a,b)=>(q?(b.toLowerCase().startsWith(q)-a.toLowerCase().startsWith(q)):0)||tagN(b)-tagN(a)||a.localeCompare(b));m=m.slice(0,6);
   const exact=allTags().some(t=>t.toLowerCase()===q)||have.includes(q);
   box.innerHTML=m.map((t,i)=>`<button type="button" class="sug${i===0?' hi':''}" data-act="sugPick" data-v="${esc(t)}"><span>${esc(t)}</span><small>${tagN(t)} ${tagN(t)===1?'person':'people'}</small></button>`).join('')+(q&&!exact?`<button type="button" class="sug new${m.length?'':' hi'}" data-act="sugPick" data-v="${esc(tr($('tagIn').value))}">+ Create “${esc(tr($('tagIn').value))}”</button>`:'');
+  if(box.children.length)setTimeout(()=>keepVisible($('tagIn')),30);
 }
 function addTag(v){v=tr(v);if(!v)return;const ex=allTags().find(t=>t.toLowerCase()===v.toLowerCase());v=ex||v;if(!tagVals().some(t=>t.toLowerCase()===v.toLowerCase()))$('tagChips').insertAdjacentHTML('beforeend',tchip(v));$('tagIn').value='';tagSync();tagSug()}
 function disarm(){document.querySelectorAll('.tchip.armed').forEach(c=>c.classList.remove('armed'))}
@@ -475,9 +513,11 @@ function personSheet(p){
   p=p||{id:'',name:'',phone:'',ig:'',snap:'',tags:[]};
   openSheet(`<h2>${p.id?'Edit person':'Add a person'}</h2><form id="pForm" data-id="${p.id}">
   <label class="f" for="fName">Name</label><input type="text" id="fName" required value="${esc(p.name)}" autocomplete="off">
+  <label class="f" for="fNote">Note <span class="mut" style="font-weight:400">(optional, only you see it)</span></label><input type="text" id="fNote" value="${esc(p.note||'')}" placeholder="e.g. Maya's roommate, tall guy from volleyball" autocomplete="off">
+  <div class="hint">Shows next to their name, like “Jared • volleyball”. It never shows on headcounts.</div>
   <label class="f" for="fPhone">Phone (for texts)</label><input type="tel" id="fPhone" value="${esc(p.phone)}" placeholder="(555) 123-4567">
-  <label class="f" for="fIg">Instagram</label><input type="text" id="fIg" value="${esc(p.ig)}" placeholder="@username" autocapitalize="off">
-  <label class="f" for="fSnap">Snapchat</label><input type="text" id="fSnap" value="${esc(p.snap)}" placeholder="username" autocapitalize="off">
+  <label class="f" for="fIg">Instagram</label><div class="at"><span>@</span><input type="text" id="fIg" class="handle" value="${esc(p.ig)}" placeholder="username or profile link" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
+  <label class="f" for="fSnap">Snapchat</label><div class="at"><span>@</span><input type="text" id="fSnap" class="handle" value="${esc(p.snap)}" placeholder="username or profile link" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
   <label class="f">Groups</label><input type="hidden" id="fTags" value="${esc((p.tags||[]).join(', '))}">
   <div class="tagbox" id="tagBox" data-act="tagFocus"><span id="tagChips" style="display:contents">${(p.tags||[]).map(tchip).join('')}</span><input type="text" id="tagIn" placeholder="${(p.tags||[]).length?'Add another…':'Search or add a group…'}" autocomplete="off" aria-label="Add a group"></div>
   <div class="tagsug" id="tagSug" role="listbox"></div>
@@ -512,7 +552,7 @@ function guestSheet(){
   openSheet(`<div class="sheethead"><div class="bar"><h2 class="grow">Add guests</h2><button class="btn sm" data-act="extNew">+ Someone new</button></div><input type="search" id="gSearch" placeholder="Search names, handles, groups" aria-label="Search people">
   ${tags.length?`<div class="chips" id="gChips"><button class="chip" data-act="pgf" data-v="" aria-pressed="true">All</button>${tags.map(t=>`<button class="chip" data-act="pgf" data-v="${esc(t)}" aria-pressed="false">${esc(t)} <span class="mut">${ppl().filter(p=>(p.tags||[]).includes(t)).length}</span></button>`).join('')}</div>`:''}
   <div class="bar" style="margin:4px 0 0"><span class="sm mut grow" id="gCount"></span><button class="btn sm ghost" data-act="pickAll">Select all shown</button></div></div>
-  <div id="gList">${ppl().sort((a,b)=>a.name.localeCompare(b.name)).map(p=>`<label class="person pk" data-s="${esc([p.name,p.phone,p.ig,p.snap,...(p.tags||[])].join(' ').toLowerCase())}" data-t="${esc('|'+(p.tags||[]).join('|')+'|')}"><input type="checkbox" class="vh" value="${p.id}" ${e.guests[p.id]?'checked':''}><span class="av"><span class="ini">${ini(p)}</span><svg class="chk" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.2 4.2L18.5 7.8"/></svg></span>${pInfo(p)}</label>`).join('')}</div>
+  <div id="gList">${ppl().sort((a,b)=>a.name.localeCompare(b.name)).map(p=>`<label class="person pk" data-s="${esc([p.name,p.note,p.phone,p.ig,p.snap,...(p.tags||[])].join(' ').toLowerCase())}" data-t="${esc('|'+(p.tags||[]).join('|')+'|')}"><input type="checkbox" class="vh" value="${p.id}" ${e.guests[p.id]?'checked':''}><span class="av"><span class="ini">${ini(p)}</span><svg class="chk" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.2 4.2L18.5 7.8"/></svg></span>${pInfo(p)}</label>`).join('')}</div>
   <div class="foot"><button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="saveGuests">Done</button></div>`);
   pickCount();
 }
@@ -528,17 +568,25 @@ function importSheet(){
   <label class="f">Backup</label><button type="button" class="btn sm" data-act="backup">Copy full backup</button><div class="hint">Copies all your people and invites as text. Paste it into the box above in another copy of the app to move your data.</div>
   <div class="foot"><button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="doImport">Import</button></div>`);
 }
+const ATT=[['came','Came'],['no','No-show'],['skip',"Don't count"]];
+const attOf=g=>g.excl?'skip':g.came?'came':'no';
+const attDefault=g=>g.st==='none'?'skip':g.st==='yes'?'came':'no';
+const attSeg=(k,v)=>`<span class="attseg" role="group" aria-label="Attendance">${ATT.map(([a,l])=>`<button type="button" data-act="attSet" data-id="${k}" data-v="${a}" aria-pressed="${v===a}" class="a-${a}">${l}</button>`).join('')}</span>`;
+let endAtt={};
 function endSheet(){
-  const e=E(),ids=Object.keys(e.guests).filter(P).sort((a,b)=>ORDER.indexOf(e.guests[a].st)-ORDER.indexOf(e.guests[b].st)||P(a).name.localeCompare(P(b).name));
+  endAtt={};
+  const e=E(),hn=k=>{const o=e.guests[k].of;return o&&P(o)?P(o).name:P(k).name};
+  const ids=Object.keys(e.guests).filter(P).sort((a,b)=>ORDER.indexOf(e.guests[a].st)-ORDER.indexOf(e.guests[b].st)||hn(a).localeCompare(hn(b))||(e.guests[a].of?1:0)-(e.guests[b].of?1:0)||P(a).name.localeCompare(P(b).name));
   const when=e.date||todayStr();
   openSheet(`<h2>End ${esc(e.title||'event')}</h2><p class="mut sm">It moves to Past events, dated ${esc(fmtDay(when))}${e.date?'':' (today, since it had no date)'}. Check who actually came; this builds everyone's attendance history.</p>
-  <div id="endList">${ids.map(k=>{const g=e.guests[k];return `<label class="pick"><input type="checkbox" value="${k}" ${(g.came??g.st==='yes')?'checked':''}><span><b style="font-weight:600">${esc(P(k).name)}</b><br><span class="handles">RSVP: ${ST[g.st].l}</span></span></label>`}).join('')||'<p class="mut">Nobody was invited.</p>'}</div>
+  <p class="hint"><b>Don't count</b> leaves their attendance history alone. People who never got the invite are set to it automatically.</p>
+  <div id="endList">${ids.map(k=>{const g=e.guests[k];const v=endAtt[k]=(g.came!==undefined||g.excl)?attOf(g):attDefault(g);const host=g.of&&P(g.of);return `<div class="arow"><div><b style="font-weight:600">${host?'<span class="po">+1</span> ':''}${esc(P(k).name)}</b>${ndot(P(k))}<div class="handles">${host?`With ${esc(host.name)} · `:''}RSVP: ${ST[g.st].l}</div></div>${attSeg(k,v)}</div>`}).join('')||'<p class="mut">Nobody was invited.</p>'}</div>
   <div class="foot"><button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="endSave">End and archive</button></div>`);
 }
 let hcBlob=null;
 async function hcCanvas(e){
   try{await Promise.all([document.fonts.load('80px "Instrument Serif"'),document.fonts.load('600 30px Inter'),document.fonts.load('30px Inter')])}catch(x){}
-  const C={bg:'#f6f4ef',ink:'#1b1a17',mut:'#6b675e',line:'#dcd7cc',acc:'#3c27ff',yes:'#1d8f4e',maybe:'#b98200',no:'#cc2f38',wait:'#3a64d8'};
+  const C=effTheme()==='dark'?{bg:'#141311',card:'#1b1a17',ink:'#eeebe4',mut:'#9a958a',line:'#2e2c28',acc:'#8577ff',yes:'#39c477',maybe:'#f0b832',no:'#ff6b72',wait:'#7d9cff'}:{bg:'#f6f4ef',card:'#fffdf8',ink:'#1b1a17',mut:'#6b675e',line:'#dcd7cc',acc:'#3c27ff',yes:'#1d8f4e',maybe:'#b98200',no:'#cc2f38',wait:'#3a64d8'};
   const SERIF='"Instrument Serif",Georgia,serif',SANS='Inter,system-ui,sans-serif',W=1080,pad=72;
   const c=counts(e),py=plusC(e,'yes'),pm=plusC(e,'maybe');
   const ids=Object.keys(e.guests).filter(P).sort((a,b)=>P(a).name.localeCompare(P(b).name));
@@ -554,7 +602,7 @@ async function hcCanvas(e){
     const sub=[fmtWhen(e),e.where].filter(Boolean).join(' · ');if(sub){x.font=`30px ${SANS}`;x.fillStyle=C.mut;y+=36;if(draw)x.fillText(fit(x,sub,W-2*pad),pad,y)}
     y+=40;const boxes=[[c.yes+meN(e),'coming',C.yes],[c.maybe+(e.me==='maybe'?1:0),'maybe',C.maybe],[c.no+(e.me==='no'?1:0),"can't",C.no],[c.sent+c.none,'no reply',C.wait]];
     const bw=(W-2*pad-3*16)/4,bh=150;
-    boxes.forEach(([n,l,col],i)=>{const bx=pad+i*(bw+16);if(draw){x.fillStyle='#fffdf8';x.strokeStyle=C.line;x.lineWidth=2;x.beginPath();x.roundRect(bx,y,bw,bh,22);x.fill();x.stroke();x.fillStyle=col;x.font=`84px ${SERIF}`;x.fillText(String(n),bx+22,y+88);x.fillStyle=C.mut;x.font=`500 24px ${SANS}`;x.fillText(l,bx+24,y+126)}});
+    boxes.forEach(([n,l,col],i)=>{const bx=pad+i*(bw+16);if(draw){x.fillStyle=C.card;x.strokeStyle=C.line;x.lineWidth=2;x.beginPath();x.roundRect(bx,y,bw,bh,22);x.fill();x.stroke();x.fillStyle=col;x.font=`84px ${SERIF}`;x.fillText(String(n),bx+22,y+88);x.fillStyle=C.mut;x.font=`500 24px ${SANS}`;x.fillText(l,bx+24,y+126)}});
     y+=bh;{const inc=[ME[e.me]&&e.me!=='no'?'you':'',py+pm?`${py+pm} plus-one${py+pm===1?'':'s'}`:''].filter(Boolean);if(inc.length){y+=40;x.font=`26px ${SANS}`;x.fillStyle=C.mut;if(draw)x.fillText('Includes '+inc.join(' and '),pad,y)}}
     const colW=(W-2*pad-32)/2;
     for(const [title,col,list] of secs){
@@ -626,8 +674,8 @@ function extSheet(hostId){
   openSheet(`<h2>Someone new</h2><p class="mut sm">${h?`Adds them to ${esc(e.title||'this invite')} as coming with ${esc(h.name)}. Contact info is optional.`:`Invite someone just for ${esc(e.title||'this event')}.`}</p><form id="xForm">
   <label class="f" for="xName">Name</label><input type="text" id="xName" required autocomplete="off">
   <label class="f" for="xPhone">Phone (for texts)</label><input type="tel" id="xPhone">
-  <label class="f" for="xIg">Instagram</label><input type="text" id="xIg" placeholder="@username" autocapitalize="off">
-  <label class="f" for="xSnap">Snapchat</label><input type="text" id="xSnap" autocapitalize="off">
+  <label class="f" for="xIg">Instagram</label><div class="at"><span>@</span><input type="text" id="xIg" class="handle" placeholder="username or profile link" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
+  <label class="f" for="xSnap">Snapchat</label><div class="at"><span>@</span><input type="text" id="xSnap" class="handle" placeholder="username or profile link" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
   ${hosts.length?`<label class="f" for="xOf">Coming with</label><select id="xOf" class="sel"><option value="">Nobody, invited directly</option>${hosts.map(k=>`<option value="${k}" ${k===hostId?'selected':''}>${esc(P(k).name)}</option>`).join('')}</select>`:''}
   <label class="pick"><input type="checkbox" id="xSave"><span>Also save to People</span></label>
   <div class="foot">${h?'<button type="button" class="btn" data-act="close">Cancel</button>':'<button type="button" class="btn" data-act="addGuests">‹ Back</button>'}<button class="btn pri">Add to invite</button></div></form>`);
@@ -740,6 +788,7 @@ document.addEventListener('click',async ev=>{
   else if(a==='addPlus')extSheet(id);
   else if(a==='rmGuest'){if(t.dataset.sure){const e=E();const po=plusOf(e,id);delete e.guests[id];po.forEach(x=>{delete e.guests[x];cleanupExt(x)});cleanupExt(id);save();render()}else{t.dataset.sure=1;t.textContent='Tap again to remove'}}
   else if(a==='extNew')extSheet();
+  else if(a==='noteShow'){ev.preventDefault();const p=P(id);if(p)toast(`${p.name}: ${p.note}`)}
   else if(a==='menu')menuSheet();
   else if(a==='installApp'){if(bip){const p=bip;bip=null;$('ov').className='';p.prompt();try{await p.userChoice}catch(x){}}else installSheet()}
   else if(a==='msgSettings')msgSettingsSheet();
@@ -760,10 +809,11 @@ document.addEventListener('click',async ev=>{
   else if(a==='hRmG'){if(t.dataset.sure){const e=E(),po=plusOf(e,id);delete e.guests[id];po.forEach(x=>{delete e.guests[x];cleanupExt(x)});cleanupExt(id);save();closeSheet()}else{t.dataset.sure=1;t.textContent='Tap again to remove'}}
   else if(a==='pastTog'){pastOpen=!pastOpen;render()}
   else if(a==='endEv')endSheet();
-  else if(a==='endSave'){const e=E(),td=todayStr();if(!e.date)e.date=td;e.ended=e.date;for(const cb of $('endList').querySelectorAll('input'))e.guests[cb.value].came=cb.checked;
-    const n=Object.values(e.guests).filter(g=>g.came).length;save();cur=null;view='events';pastOpen=true;closeSheet();scrollTo(0,0);toast(`Archived · ${n} came`)}
+  else if(a==='endSave'){const e=E(),td=todayStr();if(!e.date)e.date=td;e.ended=e.date;for(const k in endAtt){const g=e.guests[k];if(!g)continue;const v=endAtt[k];g.came=v==='came';if(v==='skip')g.excl=true;else delete g.excl}
+    const n=Object.values(e.guests).filter(g=>g.came).length;endAtt={};save();cur=null;view='events';pastOpen=true;closeSheet();scrollTo(0,0);toast(`Archived · ${n} came`)}
   else if(a==='reopen'){delete E().ended;save();render();toast('Moved back to your invites')}
   else if(a==='cameTog'){const g=E().guests[id];g.came=!g.came;save();render()}
+  else if(a==='attSet'){const v=t.dataset.v;if($('endList')&&t.closest('#endList')){endAtt[id]=v;for(const b of t.parentElement.children)b.setAttribute('aria-pressed',b.dataset.v===v)}else{const g=E().guests[id];g.came=v==='came';if(v==='skip')g.excl=true;else delete g.excl;save();const y=scrollY;render();scrollTo(0,y)}}
   else if(a==='tchip'){if(t.classList.contains('armed')){t.remove();tagSync();tagSug()}else{disarm();t.classList.add('armed')}}
   else if(a==='sugPick'){addTag(t.dataset.v);$('tagIn').focus()}
   else if(a==='tagFocus'){disarm();$('tagIn').focus()}
@@ -781,7 +831,7 @@ document.addEventListener('click',async ev=>{
   else if(a==='tplClear'){draft={id:'',title:$('eTitle').value,date:$('eDate').value,time:$('eTime').value,where:$('eWhere').value,me:$('eMe').dataset.v,msg:$('eMsg').value};pendingGuests=[...bulkBase];pendingCustoms={};tplUsed=null;tplNote='';eventSheet(draft)}
   else if(a==='delTpl'){if(t.dataset.sure){S.templates=TPL().filter(x=>x.id!==id);if(tplUsed===id){pendingGuests=[...bulkBase];pendingCustoms={};tplUsed=null;tplNote=''}save();if(TPL().length)t.closest('.tpl').remove();else eventSheet(draft)}else{t.dataset.sure=1;t.textContent='Sure?'}}
   else if(a==='editEvent')eventSheet(E());
-  else if(a==='openEvent'){cur=id;view='event';filter='all';render();scrollTo(0,0)}
+  else if(a==='openEvent'){iq='';cur=id;view='event';filter='all';render();scrollTo(0,0)}
   else if(a==='filter'){filter=filter===t.dataset.v?'all':t.dataset.v;render()}
   else if(a==='newPerson')personSheet();
   else if(a==='editPerson')personSheet(P(id));
@@ -839,7 +889,7 @@ document.addEventListener('submit',ev=>{
     const p={id:uid(),name:v('xName'),phone:v('xPhone'),ig:clean(v('xIg')),snap:clean(v('xSnap')),tags:[]};if(!keep)p.ext=true;S.people.push(p);
     const of=v('xOf'),hg=of&&E().guests[of];const g={st:hg?hg.st:'none'};if(of)g.of=of;E().guests[p.id]=g;save();closeSheet();toast(`Added ${first(p.name)}${keep?' and saved to People':''}`);return}
   if(f.id==='pwForm'){const v=$('pw').value;if(v){$('ov').className='';apiLoad(v)}return}
-  if(f.id==='pForm'){if($('tagIn')&&tr($('tagIn').value))addTag($('tagIn').value);const v=k=>$(k).value.trim();const d={name:v('fName'),phone:v('fPhone'),ig:clean(v('fIg')),snap:clean(v('fSnap')),tags:v('fTags').split(',').map(s=>s.trim()).filter(Boolean)};
+  if(f.id==='pForm'){if($('tagIn')&&tr($('tagIn').value))addTag($('tagIn').value);const v=k=>$(k).value.trim();const d={name:v('fName'),note:v('fNote'),phone:v('fPhone'),ig:clean(v('fIg')),snap:clean(v('fSnap')),tags:v('fTags').split(',').map(s=>s.trim()).filter(Boolean)};
     if(f.dataset.id)Object.assign(P(f.dataset.id),d);else S.people.push({id:uid(),...d});save();closeSheet()}
   if(f.id==='eForm'){const v=k=>$(k).value.trim();const d={title:v('eTitle'),date:v('eDate'),time:v('eTime'),where:v('eWhere'),me:$('eMe').dataset.v||undefined,msg:$('eMsg').value||defMsg()};
     if(f.dataset.id){Object.assign(E(),d);save();closeSheet()}else{const e={id:uid(),guests:{},...d};pendingGuests.forEach(id=>{if(P(id)){e.guests[id]={st:'none'}}});const had=pendingGuests.length;pendingGuests=[];pendingCustoms={};tplUsed=null;tplNote='';bulkBase=[];S.events.push(e);cur=e.id;view='event';save();if(had){closeSheet()}else{render();guestSheet()}}}
@@ -852,6 +902,8 @@ document.addEventListener('input',ev=>{
   if(t.id==='defMsgIn'){S.settings={...(S.settings||{}),defMsg:t.value};save()}
   if(t.closest&&t.closest('#presetList'))presetSync();
   if(t.id==='hostIn'){S.settings={...(S.settings||{}),host:t.value};save()}
+  if(t.classList&&t.classList.contains('handle')&&/[\/@?#]|\.com|\.am|\s/.test(t.value)){const c=clean(t.value);if(c&&c!==t.value)t.value=c}
+  if(t.id==='iSearch'){iq=t.value;iFilter()}
   if(t.id==='uMsg'){updPrev();save()}
   if(t.id==='tSearch'){const s=t.value.toLowerCase();for(const l of $('tList').children)l.style.display=l.dataset.s.includes(s)?'':'none'}
   if(t.id==='gSearch')pickFilter();
@@ -867,7 +919,22 @@ document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&$('ov').className
     else if(ev.key==='Backspace'&&!i.value){const last=[...$('tagChips').children].pop();if(last){ev.preventDefault();if(last.classList.contains('armed')){last.remove();tagSync();tagSug()}else{disarm();last.classList.add('armed')}}}
     else if(ev.key==='ArrowDown'||ev.key==='ArrowUp'){const ss=[...$('tagSug').querySelectorAll('.sug')];if(!ss.length)return;ev.preventDefault();let k=ss.findIndex(x=>x.classList.contains('hi'));ss.forEach(x=>x.classList.remove('hi'));k=(k+(ev.key==='ArrowDown'?1:-1)+ss.length)%ss.length;ss[k].classList.add('hi')}
     else disarm()}});
-function vvSync(){const v=window.visualViewport;if(!v)return;const r=document.documentElement.style;const kb=Math.max(0,Math.round(window.innerHeight-v.height-v.offsetTop));r.setProperty('--kb',kb+'px');r.setProperty('--vvh',Math.round(v.height)+'px')}
+function keepVisible(el){
+  if(!el||!/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)||el.type==='checkbox'||el.type==='hidden')return;
+  const v=window.visualViewport;let top=(v?v.offsetTop:0)+8,bottom=(v?v.offsetTop+v.height:innerHeight)-8,sc=null;
+  const sheet=el.closest('#sheet');
+  if(sheet&&$('ov').className){sc=sheet;const sr=sheet.getBoundingClientRect();top=Math.max(top,sr.top+8);bottom=Math.min(bottom,sr.bottom-8);
+    const head=sheet.querySelector('.sheethead');if(head){if(head.contains(el))return;top=Math.max(top,head.getBoundingClientRect().bottom+8)}
+    const foot=sheet.querySelector('.foot');if(foot&&!foot.contains(el)){const fr=foot.getBoundingClientRect();bottom=Math.min(bottom,fr.top-8)}}
+  else{const bb=document.querySelector('.bulk');if(bb)bottom=Math.min(bottom,bb.getBoundingClientRect().top-8)}
+  const r=el.getBoundingClientRect();let rb=r.bottom;
+  if(!sc&&el.type==='search'){const want=top+4;if(Math.abs(r.top-want)>6&&r.top>top+(bottom-top)*.3){document.body.classList.add('searching');window.scrollBy({top:r.top-want,behavior:'smooth'})}return}
+  if(el.id==='tagIn'){const sg=$('tagSug');if(sg&&sg.children.length)rb=Math.max(rb,Math.min(sg.getBoundingClientRect().bottom,r.bottom+200))}
+  let d=0;if(rb>bottom)d=rb-bottom;if(r.top-d<top)d=r.top-top;if(Math.abs(d)<2)return;
+  (sc||window).scrollBy({top:d,behavior:'smooth'})}
+document.addEventListener('focusout',ev=>{if(ev.target.type==='search')setTimeout(()=>{if(!document.activeElement||document.activeElement.type!=='search')document.body.classList.remove('searching')},200)});
+document.addEventListener('focusin',ev=>{const el=ev.target;if(el.type==='search'&&!el.closest('#sheet'))document.body.classList.add('searching');setTimeout(()=>keepVisible(el),60);setTimeout(()=>{if(document.activeElement===el)keepVisible(el)},380)});
+function vvSync(){const v=window.visualViewport;if(!v)return;const r=document.documentElement.style;const kb=Math.max(0,Math.round(window.innerHeight-v.height-v.offsetTop));r.setProperty('--kb',kb+'px');r.setProperty('--vvh',Math.round(v.height)+'px');clearTimeout(vvSync.t);vvSync.t=setTimeout(()=>keepVisible(document.activeElement),120)}
 if(window.visualViewport){visualViewport.addEventListener('resize',vvSync);visualViewport.addEventListener('scroll',vvSync);vvSync()}
 document.addEventListener('scroll',ev=>{if(ev.target&&ev.target.id==='sheet'){const h=ev.target.querySelector('.sheethead');if(h)h.classList.toggle('stuck',ev.target.scrollTop>4)}},true);
 applyTheme();
