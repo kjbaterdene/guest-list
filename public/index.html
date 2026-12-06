@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Guest List</title>
 <meta name="theme-color" content="#f6f4ef" id="themeColor">
 <meta name="mobile-web-app-capable" content="yes">
@@ -147,6 +147,10 @@ label.f{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
 .preset textarea{min-height:84px}
 .preset .vars{display:none}.preset:focus-within .vars{display:flex}
 .linkb{border:0;background:none;padding:0 2px;color:var(--acc);font:inherit;font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.sheethead{position:sticky;top:-20px;margin:-20px calc(-1 * max(4vw,16px)) 0;padding:20px max(4vw,16px) 4px;background:var(--bg);z-index:3;border-bottom:1px solid transparent}
+.sheethead.stuck{border-bottom-color:var(--line)}
+@media (max-height:620px){.sheet h2{font-size:24px!important}.sheethead{padding-top:14px;margin-top:-20px}.sheethead .bar{margin-bottom:8px}.sheethead input[type=search]{min-height:40px;padding:6px 12px}.sheethead .chips{margin-top:6px}.sheethead .chip{min-height:32px}.sheethead #gCount{font-size:13px}.sheet .foot{margin-top:8px;padding-top:8px}.sheet .foot .btn{min-height:40px}}
+.sheethead .chips{margin:8px 0 0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.sheethead .chips::-webkit-scrollbar{display:none}.sheethead .chip{flex:none}
 .steps{margin:10px 0 0;padding-left:22px;line-height:1.6}.steps li{margin:6px 0}
 .rline{grid-column:1/-1;display:flex;align-items:center;gap:6px}
 .rline .btn{padding:0 8px}
@@ -207,7 +211,7 @@ button.av{padding:0;cursor:pointer}
 
 <style>
 .scrim{position:fixed;inset:0;background:rgb(0 0 0/.45);display:none;z-index:20}
-.sheet{position:fixed;left:0;right:0;bottom:0;max-height:calc(92vh - env(safe-area-inset-top));overflow:auto;background:var(--bg);border-radius:20px 20px 0 0;padding:20px max(4vw,16px) calc(28px + env(safe-area-inset-bottom));z-index:21;display:none;max-width:760px;margin:0 auto;box-shadow:0 -10px 40px rgb(0 0 0/.25)}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-height:calc(92vh - env(safe-area-inset-top));max-height:calc(var(--vvh,100dvh) * .92 - env(safe-area-inset-top));bottom:var(--kb,0px);overflow:auto;background:var(--bg);border-radius:20px 20px 0 0;padding:20px max(4vw,16px) calc(28px + env(safe-area-inset-bottom));z-index:21;display:none;max-width:760px;margin:0 auto;box-shadow:0 -10px 40px rgb(0 0 0/.25)}
 .open .scrim,.open .sheet{display:block}
 .open .sheet{animation:up .22s ease-out}
 @keyframes up{from{transform:translateY(30px);opacity:0}}
@@ -505,9 +509,9 @@ function guestSheet(){
   const e=E(),tags=[...new Set(ppl().flatMap(p=>p.tags||[]))].sort();
   if(!ppl().length){openSheet(`<h2>Add guests</h2><p class="mut">Your people list is empty. Add people there, or invite someone just for this event.</p><div class="foot"><button class="btn" data-act="close">Close</button><button class="btn" data-act="extNew">+ Someone new</button><button class="btn pri" data-act="goPeople">Go to People</button></div>`);return}
   pgf='';
-  openSheet(`<div class="bar"><h2 class="grow">Add guests</h2><button class="btn sm" data-act="extNew">+ Someone new</button></div><input type="search" id="gSearch" placeholder="Search names, handles, groups" aria-label="Search people">
+  openSheet(`<div class="sheethead"><div class="bar"><h2 class="grow">Add guests</h2><button class="btn sm" data-act="extNew">+ Someone new</button></div><input type="search" id="gSearch" placeholder="Search names, handles, groups" aria-label="Search people">
   ${tags.length?`<div class="chips" id="gChips"><button class="chip" data-act="pgf" data-v="" aria-pressed="true">All</button>${tags.map(t=>`<button class="chip" data-act="pgf" data-v="${esc(t)}" aria-pressed="false">${esc(t)} <span class="mut">${ppl().filter(p=>(p.tags||[]).includes(t)).length}</span></button>`).join('')}</div>`:''}
-  <div class="bar" style="margin:4px 0 0"><span class="sm mut grow" id="gCount"></span><button class="btn sm ghost" data-act="pickAll">Select all shown</button></div>
+  <div class="bar" style="margin:4px 0 0"><span class="sm mut grow" id="gCount"></span><button class="btn sm ghost" data-act="pickAll">Select all shown</button></div></div>
   <div id="gList">${ppl().sort((a,b)=>a.name.localeCompare(b.name)).map(p=>`<label class="person pk" data-s="${esc([p.name,p.phone,p.ig,p.snap,...(p.tags||[])].join(' ').toLowerCase())}" data-t="${esc('|'+(p.tags||[]).join('|')+'|')}"><input type="checkbox" class="vh" value="${p.id}" ${e.guests[p.id]?'checked':''}><span class="av"><span class="ini">${ini(p)}</span><svg class="chk" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.2 4.2L18.5 7.8"/></svg></span>${pInfo(p)}</label>`).join('')}</div>
   <div class="foot"><button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="saveGuests">Done</button></div>`);
   pickCount();
@@ -863,6 +867,9 @@ document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&$('ov').className
     else if(ev.key==='Backspace'&&!i.value){const last=[...$('tagChips').children].pop();if(last){ev.preventDefault();if(last.classList.contains('armed')){last.remove();tagSync();tagSug()}else{disarm();last.classList.add('armed')}}}
     else if(ev.key==='ArrowDown'||ev.key==='ArrowUp'){const ss=[...$('tagSug').querySelectorAll('.sug')];if(!ss.length)return;ev.preventDefault();let k=ss.findIndex(x=>x.classList.contains('hi'));ss.forEach(x=>x.classList.remove('hi'));k=(k+(ev.key==='ArrowDown'?1:-1)+ss.length)%ss.length;ss[k].classList.add('hi')}
     else disarm()}});
+function vvSync(){const v=window.visualViewport;if(!v)return;const r=document.documentElement.style;const kb=Math.max(0,Math.round(window.innerHeight-v.height-v.offsetTop));r.setProperty('--kb',kb+'px');r.setProperty('--vvh',Math.round(v.height)+'px')}
+if(window.visualViewport){visualViewport.addEventListener('resize',vvSync);visualViewport.addEventListener('scroll',vvSync);vvSync()}
+document.addEventListener('scroll',ev=>{if(ev.target&&ev.target.id==='sheet'){const h=ev.target.querySelector('.sheethead');if(h)h.classList.toggle('stuck',ev.target.scrollTop>4)}},true);
 applyTheme();
 {const h=fromHash();if(h.v==='people')view='people';else if(h.v==='event'){view='event';cur=h.c}try{history.replaceState({v:view,c:cur||null},'',location.href)}catch(x){navOK=false}}
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme)}catch(x){}
