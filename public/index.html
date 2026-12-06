@@ -120,7 +120,13 @@ label.f{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
 .var{min-height:34px;padding:0 10px;border-radius:99px;border:1px solid var(--line);background:var(--card);font:500 13px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--acc)}
 .guest{display:grid;grid-template-columns:minmax(0,1fr);gap:8px 12px;padding:14px 0;border-top:1px solid var(--line);align-items:center}
 .gsec{margin:14px 0;padding:4px 16px 6px;border-radius:18px;border:1px solid color-mix(in srgb,var(--c) 30%,var(--line));background:color-mix(in srgb,var(--c) 6%,var(--bg))}
-.grp{display:flex;align-items:center;gap:10px;font-size:26px!important;padding:12px 0 10px;color:var(--ink)}
+.grp{display:flex;align-items:center;gap:10px;font-size:26px!important;padding:12px 0 10px;color:var(--ink);cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.grp .chev{flex:none;width:20px;height:20px;fill:none;stroke:var(--mut);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s;margin-left:-2px}
+.gsec.collapsed:not(.q) .grp .chev{transform:rotate(-90deg)}
+.gsec.collapsed:not(.q) .guest{display:none}
+.gsec.collapsed:not(.q){padding-top:0;padding-bottom:0}
+.gsec.collapsed:not(.q) .grp{padding:14px 0;line-height:1}
+.gsec.collapsed:not(.q) .grp>*{align-self:center}
 .grp .dot{width:11px;height:11px;margin:0}
 .grp span{margin-left:auto;font:500 15px/1 Inter,sans-serif;color:var(--c)}
 .gsec .guest:first-of-type{border-top-color:color-mix(in srgb,var(--c) 25%,var(--line))}
@@ -427,13 +433,17 @@ function mePill(e){const m=ME[e.me];return `<button class="mepill" data-act="edi
 const meN=e=>e.me==='yes'?1:0;
 const meIs=(e,k)=>k==='all'?!!ME[e.me]:e.me===k;
 let iq='';
+let COL=(()=>{try{return new Set(JSON.parse(localStorage.getItem('gl_collapsed')||'[]'))}catch(x){return new Set()}})();
+const isCol=(e,k)=>COL.has(e.id+':'+k);
+function colToggle(e,k){const key=e.id+':'+k;COL.has(key)?COL.delete(key):COL.add(key);try{localStorage.setItem('gl_collapsed',JSON.stringify([...COL]))}catch(x){}
+  const sec=document.querySelector(`.gsec[data-k="${k}"]`);if(sec){const c=COL.has(key);sec.classList.toggle('collapsed',c);sec.querySelector('.grp').setAttribute('aria-expanded',!c)}}
 function iFilter(){const box=$('iSearch');if(!box)return;const q=tr(iq).toLowerCase();let any=false;
-  for(const sec of document.querySelectorAll('.gsec')){let vis=0;for(const r of sec.querySelectorAll('.guest')){const on=!q||r.dataset.s.includes(q);r.hidden=!on;if(on)vis++}sec.hidden=!vis;if(vis)any=true}
+  for(const sec of document.querySelectorAll('.gsec')){sec.classList.toggle('q',!!q);let vis=0;for(const r of sec.querySelectorAll('.guest')){const on=!q||r.dataset.s.includes(q);r.hidden=!on;if(on)vis++}sec.hidden=!vis;if(vis)any=true}
   const n=$('iNone');if(n)n.hidden=any||!q}
 function groups(e,ids){
   const G=[['sent','Waiting for a reply'],['yes','Going'],['maybe','Maybe'],['no',"Can't"],['none','Not sent yet']];
   return G.map(([k,l])=>{const m=ids.filter(x=>e.guests[x].st===k&&!isPO(e,x));if(!m.length)return'';const pl=m.reduce((n,x)=>n+plusOf(e,x).length,0);
-    return `<section class="gsec" style="--c:${ST[k].c}"><h3 class="grp"><i class="dot" style="background:${ST[k].c}"></i>${l}<span>${m.length}${pl?` +${pl}`:''}</span></h3>${m.map(x=>gRow(e,x)).join('')}</section>`}).join('');
+    return `<section class="gsec${isCol(e,k)?' collapsed':''}" data-k="${k}" style="--c:${ST[k].c}"><h3 class="grp" data-act="grpTog" data-v="${k}" role="button" tabindex="0" aria-expanded="${!isCol(e,k)}"><i class="dot" style="background:${ST[k].c}"></i>${l}<span>${m.length}${pl?` +${pl}`:''}</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></h3>${m.map(x=>gRow(e,x)).join('')}</section>`}).join('');
 }
 function sendBtns(p,id,upd){
   const e=E(),g=e&&e.guests[id],plain=!upd&&g&&g.st!=='none';
@@ -802,6 +812,7 @@ document.addEventListener('click',async ev=>{
   else if(a==='addPlus')extSheet(id);
   else if(a==='rmGuest'){if(t.dataset.sure){const e=E();const po=plusOf(e,id);delete e.guests[id];po.forEach(x=>{delete e.guests[x];cleanupExt(x)});cleanupExt(id);save();render()}else{t.dataset.sure=1;t.textContent='Tap again to remove'}}
   else if(a==='extNew')extSheet();
+  else if(a==='grpTog'){colToggle(E(),t.dataset.v)}
   else if(a==='noteShow'){ev.preventDefault();const p=P(id);if(p)toast(`${p.name}: ${p.note}`)}
   else if(a==='menu')menuSheet();
   else if(a==='installApp'){if(bip){const p=bip;bip=null;$('ov').className='';p.prompt();try{await p.userChoice}catch(x){}}else installSheet()}
@@ -929,7 +940,7 @@ document.addEventListener('input',ev=>{
 document.addEventListener('focusin',ev=>{if(ev.target.id==='tagIn')tagSug()});
 document.addEventListener('focusout',ev=>{if(ev.target.id==='tagIn')setTimeout(()=>{const a=document.activeElement;if(a&&(a.id==='tagIn'||a.closest&&a.closest('#tagSug')))return;if($('tagSug'))$('tagSug').innerHTML=''},180)});
 document.addEventListener('pointerdown',ev=>{if(ev.target.closest&&ev.target.closest('.sug'))ev.preventDefault()});
-document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&$('ov').className)closeSheet();if(ev.target.id==='tagIn'){const i=ev.target;
+document.addEventListener('keydown',ev=>{if((ev.key==='Enter'||ev.key===' ')&&ev.target.dataset&&ev.target.dataset.act==='grpTog'){ev.preventDefault();ev.target.click();return}if(ev.key==='Escape'&&$('ov').className)closeSheet();if(ev.target.id==='tagIn'){const i=ev.target;
     if(ev.key==='Enter'||ev.key===','){ev.preventDefault();const h=$('tagSug').querySelector('.sug.hi')||$('tagSug').querySelector('.sug');if(h)addTag(h.dataset.v);else if(tr(i.value))addTag(i.value)}
     else if(ev.key==='Backspace'&&!i.value){const last=[...$('tagChips').children].pop();if(last){ev.preventDefault();if(last.classList.contains('armed')){last.remove();tagSync();tagSug()}else{disarm();last.classList.add('armed')}}}
     else if(ev.key==='ArrowDown'||ev.key==='ArrowUp'){const ss=[...$('tagSug').querySelectorAll('.sug')];if(!ss.length)return;ev.preventDefault();let k=ss.findIndex(x=>x.classList.contains('hi'));ss.forEach(x=>x.classList.remove('hi'));k=(k+(ev.key==='ArrowDown'?1:-1)+ss.length)%ss.length;ss[k].classList.add('hi')}
@@ -951,7 +962,17 @@ document.addEventListener('focusout',ev=>{if(ev.target.type==='search')setTimeou
 document.addEventListener('pointerdown',ev=>{const a=document.activeElement;if(!a||a.type!=='search'||!$('view').contains(a))return;
   if(ev.target.closest&&ev.target.closest('[data-act=rsvp],[data-act=filter],[data-act=selTog],.rline .btn'))ev.preventDefault()});
 document.addEventListener('focusin',ev=>{const el=ev.target;if(el.type==='search'&&!el.closest('#sheet'))document.body.classList.add('searching');setTimeout(()=>keepVisible(el),60);setTimeout(()=>{if(document.activeElement===el)keepVisible(el)},380)});
-function vvSync(){const v=window.visualViewport;if(!v)return;const r=document.documentElement.style;const kb=Math.max(0,Math.round(window.innerHeight-v.height-v.offsetTop));r.setProperty('--kb',kb+'px');r.setProperty('--vvh',Math.round(v.height)+'px');clearTimeout(vvSync.t);vvSync.t=setTimeout(()=>keepVisible(document.activeElement),120)}
+// When the on-screen keyboard is dismissed (e.g. Android's hide-keyboard arrow), deselect the field too.
+let kbMaxH=0,kbW=0,kbWasOpen=false;
+const coarse=matchMedia('(pointer:coarse)');
+function kbWatch(){
+  const v=window.visualViewport,h=v?v.height:innerHeight;
+  if(innerWidth!==kbW){kbW=innerWidth;kbMaxH=h;kbWasOpen=false;return}
+  kbMaxH=Math.max(kbMaxH,h);const open=h<kbMaxH-150;
+  if(kbWasOpen&&!open&&coarse.matches){const a=document.activeElement;if(a&&(a.tagName==='TEXTAREA'||(a.tagName==='INPUT'&&!/^(checkbox|radio|button|submit|hidden|date|time)$/.test(a.type))))a.blur()}
+  kbWasOpen=open}
+window.addEventListener('resize',kbWatch);
+function vvSync(){kbWatch();const v=window.visualViewport;if(!v)return;const r=document.documentElement.style;const kb=Math.max(0,Math.round(window.innerHeight-v.height-v.offsetTop));r.setProperty('--kb',kb+'px');r.setProperty('--vvh',Math.round(v.height)+'px');clearTimeout(vvSync.t);vvSync.t=setTimeout(()=>keepVisible(document.activeElement),120)}
 if(window.visualViewport){visualViewport.addEventListener('resize',vvSync);visualViewport.addEventListener('scroll',vvSync);vvSync()}
 document.addEventListener('scroll',ev=>{if(ev.target&&ev.target.id==='sheet'){const h=ev.target.querySelector('.sheethead');if(h)h.classList.toggle('stuck',ev.target.scrollTop>4)}},true);
 applyTheme();

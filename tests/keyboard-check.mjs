@@ -112,6 +112,22 @@ for (const [name, steps, fields] of CASES) {
   if (!ok) bad++;
   console.log(`${ok ? "OK " : "BAD"} RSVP taps keep the keyboard up (focus: ${r.id || "none"}, blurs: ${r.blurs})`);
 }
+// Dismissing the keyboard (Android's hide-keyboard arrow) must also deselect the field.
+{
+  const mctx = await browser.newContext({ viewport: { width: 412, height: FULL }, hasTouch: true, isMobile: true });
+  const m = await mctx.newPage();
+  await m.goto(APP);
+  await m.evaluate((d) => localStorage.setItem("guestlist", d), JSON.stringify(DATA));
+  await m.reload(); await m.waitForTimeout(300);
+  await m.tap(".ev[data-id=e1]"); await m.tap("#iSearch");
+  await m.setViewportSize({ width: 412, height: KB }); await m.waitForTimeout(400);
+  await m.setViewportSize({ width: 412, height: FULL }); await m.waitForTimeout(400);
+  const still = await m.evaluate(() => document.activeElement?.id || "");
+  const ok = still !== "iSearch";
+  if (!ok) bad++;
+  console.log(`${ok ? "OK " : "BAD"} Closing the keyboard deselects the field (focus after: ${still || "none"})`);
+  await mctx.close();
+}
 await browser.close();
 if (errors.length) console.log("Page errors:", errors);
 console.log(bad || errors.length ? `\n${bad} field(s) hidden by the keyboard` : "\nAll fields stay visible with the keyboard open.");

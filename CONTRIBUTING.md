@@ -20,6 +20,7 @@ How the app keeps fields visible, so new ones work automatically:
 - Panels (`#sheet`) sit above the keyboard and shrink to the visible area (`--kb` and `--vvh`, set from `visualViewport`, plus `interactive-widget=resizes-content` in the viewport tag).
 - `keepVisible()` in `public/index.html` scrolls the focused field clear of the keyboard, `.sheethead`, `.foot` and `.bulk` when it gets focus and whenever the keyboard resizes the screen.
 - Fixed bars (`.bulk`, `.toast`) use `bottom: var(--kb)` so they ride above the keyboard.
+- `kbWatch()` deselects the focused field when the keyboard is dismissed without leaving it (Android's hide-keyboard arrow).
 
 If you add a new kind of sticky header or footer, make `keepVisible()` aware of it.
 
