@@ -13,7 +13,7 @@ Guest List is used mostly on phones. **Any time a text input, search bar or text
    node tests/keyboard-check.mjs
    ```
 
-3. Every line must say `OK`. A `BAD` line means the field ends up under the keyboard, a panel's sticky buttons or header, or the selection bar.
+3. Every line must say `OK`. The last check also makes sure tapping Going / Maybe / Can't while searching an invite keeps the keyboard up: anything re-rendered while a search box has focus must go through `render()`, which redraws around the focused field instead of replacing it. A `BAD` line means the field ends up under the keyboard, a panel's sticky buttons or header, or the selection bar.
 
 How the app keeps fields visible, so new ones work automatically:
 

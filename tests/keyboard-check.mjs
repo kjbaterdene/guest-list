@@ -98,6 +98,20 @@ for (const [name, steps, fields] of CASES) {
     console.log(`${r.ok ? "OK " : "BAD"} ${name.padEnd(14)} ${f.padEnd(20)} field ${r.field.join("-")} visible ${r.area.join("-")}`);
   }
 }
+// The keyboard must stay up while you search and update RSVPs (focus never leaves the search box).
+{
+  await page.setViewportSize({ width: 412, height: FULL });
+  await page.evaluate(() => { document.activeElement?.blur(); document.getElementById("ov").className = ""; scrollTo(0, 0); });
+  await page.click("[data-act=tab][data-v=events]"); await page.click(".ev[data-id=e1]");
+  await page.focus("#iSearch"); await page.keyboard.type("a");
+  await page.evaluate(() => { window.__blurs = 0; document.getElementById("iSearch").addEventListener("blur", () => window.__blurs++); });
+  for (const s of ["yes", "maybe", "no"]) { await page.click(`.gsec .guest:not([hidden]) [data-act=rsvp][data-s=${s}]`); await page.waitForTimeout(100); }
+  await page.click(".stat[data-v=all]"); await page.waitForTimeout(100);
+  const r = await page.evaluate(() => ({ id: document.activeElement.id, blurs: window.__blurs, val: document.activeElement.value }));
+  const ok = r.id === "iSearch" && r.blurs === 0 && r.val === "a";
+  if (!ok) bad++;
+  console.log(`${ok ? "OK " : "BAD"} RSVP taps keep the keyboard up (focus: ${r.id || "none"}, blurs: ${r.blurs})`);
+}
 await browser.close();
 if (errors.length) console.log("Page errors:", errors);
 console.log(bad || errors.length ? `\n${bad} field(s) hidden by the keyboard` : "\nAll fields stay visible with the keyboard open.");

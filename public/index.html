@@ -95,7 +95,7 @@ label.f{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
 
 <style>
 .ehead h2{font-size:44px;margin:6px 0 4px}
-.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:16px 0}
+.stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:16px 0}
 .stat{background:var(--card);border-radius:16px;padding:10px 8px;text-align:center;border:1px solid var(--line);cursor:pointer}
 .stat b{display:block;font:400 34px/1 var(--serif)}
 .stat span{font-size:13px;color:var(--mut)}
@@ -362,7 +362,20 @@ function render(){
   $('nEv').textContent=S.events.length||'';$('nPe').textContent=np||'';
   $('tabEvents').setAttribute('aria-selected',view!=='people');
   $('tabPeople').setAttribute('aria-selected',view==='people');
-  $('view').innerHTML=view==='people'?vPeople():view==='event'&&E()?vEvent():vEvents();
+  const ae=document.activeElement,keep=ae&&ae.id&&/^(INPUT|TEXTAREA)$/.test(ae.tagName)&&$('view').contains(ae)?ae:null;
+  const ss=keep?[keep.selectionStart,keep.selectionEnd]:null;
+  const html=view==='people'?vPeople():view==='event'&&E()?vEvent():vEvents();
+  const V=$('view');let done=false;
+  if(keep&&keep.parentElement===V){
+    // Swap everything around the focused field without removing it, so it never blurs (keyboard stays up).
+    const tmp=document.createElement('div');tmp.innerHTML=html;const nw=tmp.querySelector('#'+CSS.escape(keep.id));
+    if(nw&&nw.parentElement===tmp){
+      [...V.childNodes].forEach(n=>{if(n!==keep)n.remove()});
+      let before=true;for(const n of [...tmp.childNodes]){if(n===nw){before=false;continue}if(before)V.insertBefore(n,keep);else V.appendChild(n)}
+      for(const at of nw.getAttributeNames())if(at!=='value'&&keep.getAttribute(at)!==nw.getAttribute(at))keep.setAttribute(at,nw.getAttribute(at));
+      done=true}}
+  if(!done){V.innerHTML=html;
+    if(keep){const nw=$(keep.id);if(nw){keep.value=nw.value;nw.replaceWith(keep);keep.focus({preventScroll:true});try{keep.setSelectionRange(ss[0],ss[1])}catch(x){}}}}
   if(view==='event')iFilter();
 }
 function meter(c,tot){const segs=ORDER.filter(k=>c[k]).map(k=>[ST[k].c,c[k]/tot*100]);
@@ -403,7 +416,7 @@ function vEvent(){
   <h2>${esc(e.title||'Untitled')}</h2><div class="mut">${esc(fmtWhen(e))}${e.where?' · '+esc(e.where):''}</div>
   <div class="merow">${mePill(e)}${tot?'<span class="grow"></span><button class="btn sm" data-act="hcImg">Headcount</button><button class="btn sm" data-act="endEv">End event</button>':''}</div>
   <div class="bar" style="margin-top:12px"><button class="btn pri" data-act="sendAll" ${toSend(e)?'':'disabled style="opacity:.5"'}>Send invites${toSend(e)?` (${toSend(e)} left)`:''}</button>${Object.keys(e.guests).some(k=>P(k)&&!isPO(e,k)&&['yes','maybe','sent'].includes(e.guests[k].st))?'<button class="btn" data-act="sendUpd">Send update</button>':''}<button class="btn" data-act="addGuests">+ Add guests</button><button class="btn" data-act="editEvent">Edit details &amp; message</button>${tot?'':'<button class="btn" data-act="saveTpl">Save as template</button>'}</div></div>
-  ${tot?`<div class="stats">${[['all','Invited',tot],['yes','Going',c.yes],['maybe','Maybe',c.maybe],['no',"Can't",c.no],['sent','Waiting',c.sent]].map(([k,l,n])=>{const you=meIs(e,k);return `<button class="stat${you?' you':''}" aria-pressed="${filter===k}" data-act="filter" data-v="${k}"><b style="color:${k==='all'?'var(--ink)':ST[k].c}">${n+(you?1:0)}</b><span>${l}</span></button>`}).join('')}</div><p class="headcount"><b>${c.yes+meN(e)} coming</b>${(()=>{const x=[e.me==='yes'?'you':'',plusC(e,'yes')?`${plusC(e,'yes')} plus-one${plusC(e,'yes')===1?'':'s'}`:''].filter(Boolean);return x.length?` (incl. ${x.join(' and ')})`:''})()}${c.maybe+(e.me==='maybe'?1:0)?` · ${c.maybe+(e.me==='maybe'?1:0)} maybe${e.me==='maybe'?' (incl. you)':''}`:''}</p>`:''}
+  ${tot?`<div class="stats">${[['all','Invited',tot],['yes','Going',c.yes],['maybe','Maybe',c.maybe],['no',"Can't",c.no],['sent','Waiting',c.sent],['none','Not sent',c.none]].map(([k,l,n])=>{const you=meIs(e,k);return `<button class="stat${you?' you':''}" aria-pressed="${filter===k}" data-act="filter" data-v="${k}"><b style="color:${k==='all'?'var(--ink)':ST[k].c}">${n+(you?1:0)}</b><span>${l}</span></button>`}).join('')}</div><p class="headcount"><b>${c.yes+meN(e)} coming</b>${(()=>{const x=[e.me==='yes'?'you':'',plusC(e,'yes')?`${plusC(e,'yes')} plus-one${plusC(e,'yes')===1?'':'s'}`:''].filter(Boolean);return x.length?` (incl. ${x.join(' and ')})`:''})()}${c.maybe+(e.me==='maybe'?1:0)?` · ${c.maybe+(e.me==='maybe'?1:0)} maybe${e.me==='maybe'?' (incl. you)':''}`:''}</p>`:''}
   ${tot?`<input type="search" id="iSearch" class="isearch" placeholder="Search guests by name, note or handle" value="${esc(iq)}" aria-label="Search guests" autocomplete="off"><p class="mut sm" id="iNone" hidden>No guests match.</p>`:''}
   ${!tot?`<div class="empty"><h2>Who's invited?</h2><p class="mut">Pick people from your list, or by group.</p><div class="bar"><button class="btn pri" data-act="addGuests">Add guests</button></div></div>`:
   ids.length?groups(e,ids):`<p class="mut">Nobody here yet.</p>`}
@@ -423,8 +436,9 @@ function groups(e,ids){
     return `<section class="gsec" style="--c:${ST[k].c}"><h3 class="grp"><i class="dot" style="background:${ST[k].c}"></i>${l}<span>${m.length}${pl?` +${pl}`:''}</span></h3>${m.map(x=>gRow(e,x)).join('')}</section>`}).join('');
 }
 function sendBtns(p,id,upd){
-  const b=[],m=upd?' data-upd="1"':'';
-  if(p.phone)b.push(`<a class="btn sm" data-act="send" data-id="${id}" data-via="sms"${m} href="${esc(smsLink(p,id,upd))}">Text</a>`);
+  const e=E(),g=e&&e.guests[id],plain=!upd&&g&&g.st!=='none';
+  const b=[],m=upd?' data-upd="1"':plain?' data-plain="1"':'';
+  if(p.phone)b.push(`<a class="btn sm" data-act="send" data-id="${id}" data-via="sms"${m} href="${esc(plain?'sms:'+p.phone.replace(/[^\d+]/g,''):smsLink(p,id,upd))}">Text</a>`);
   if(p.ig)b.push(`<a class="btn sm" data-act="send" data-id="${id}" data-via="ig"${m} href="https://ig.me/m/${encodeURIComponent(p.ig)}" target="_blank" rel="noopener">Instagram</a>`);
   if(p.snap)b.push(`<a class="btn sm" data-act="send" data-id="${id}" data-via="snap"${m} href="https://www.snapchat.com/add/${encodeURIComponent(p.snap)}" target="_blank" rel="noopener">Snapchat</a>`);
   b.push(`<button class="btn sm" data-act="send" data-id="${id}" data-via="copy"${m}>Copy</button>`);
@@ -844,6 +858,7 @@ document.addEventListener('click',async ev=>{
   else if(a==='rsvp'){const e=E(),g=e.guests[id];g.st=g.st===t.dataset.s?'sent':t.dataset.s;plusOf(e,id).forEach(x=>e.guests[x].st=g.st);save();render()}
   else if(a==='rmPlus'){const e=E();delete e.guests[id];cleanupExt(id);save();render()}
   else if(a==='send'){
+    if(t.dataset.plain&&t.dataset.via!=='copy')return;
     const e=E(),p=P(id),via=t.dataset.via,upd=!!t.dataset.upd,ok=await copy(upd?msgFor(e,p,e.updMsg||''):msgFor(e,p));
     if(upd){e.guests[id].upd=Date.now();save()}
     else if(e.guests[id].st==='none'){e.guests[id].st='sent';plusOf(e,id).forEach(x=>e.guests[x].st='sent');save()}
@@ -933,6 +948,8 @@ function keepVisible(el){
   let d=0;if(rb>bottom)d=rb-bottom;if(r.top-d<top)d=r.top-top;if(Math.abs(d)<2)return;
   (sc||window).scrollBy({top:d,behavior:'smooth'})}
 document.addEventListener('focusout',ev=>{if(ev.target.type==='search')setTimeout(()=>{if(!document.activeElement||document.activeElement.type!=='search')document.body.classList.remove('searching')},200)});
+document.addEventListener('pointerdown',ev=>{const a=document.activeElement;if(!a||a.type!=='search'||!$('view').contains(a))return;
+  if(ev.target.closest&&ev.target.closest('[data-act=rsvp],[data-act=filter],[data-act=selTog],.rline .btn'))ev.preventDefault()});
 document.addEventListener('focusin',ev=>{const el=ev.target;if(el.type==='search'&&!el.closest('#sheet'))document.body.classList.add('searching');setTimeout(()=>keepVisible(el),60);setTimeout(()=>{if(document.activeElement===el)keepVisible(el)},380)});
 function vvSync(){const v=window.visualViewport;if(!v)return;const r=document.documentElement.style;const kb=Math.max(0,Math.round(window.innerHeight-v.height-v.offsetTop));r.setProperty('--kb',kb+'px');r.setProperty('--vvh',Math.round(v.height)+'px');clearTimeout(vvSync.t);vvSync.t=setTimeout(()=>keepVisible(document.activeElement),120)}
 if(window.visualViewport){visualViewport.addEventListener('resize',vvSync);visualViewport.addEventListener('scroll',vvSync);vvSync()}
