@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guest List</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm and personal, matched to the owner's resume site
+   IDEA: an editorial guest list — serif headline, quiet pills
+   PICTURE: the live guest list itself, headcount bar on top
+   COLOUR and TYPE: warm paper / warm black, violet accent; Instrument Serif + Inter
+   LAYOUT: one column, segmented pill tabs, sheets slide up from the bottom */
+:root{color-scheme:light dark;--bg:light-dark(#f6f4ef,#141311);--ink:light-dark(#1b1a17,#eeebe4);--mut:light-dark(#6b675e,#9a958a);--line:light-dark(#dcd7cc,#2e2c28);--card:light-dark(#fffdf8,#1b1a17);--acc:light-dark(#3c27ff,#8577ff);--onacc:light-dark(#fff,#141311);--serif:"Instrument Serif",Georgia,serif;--yes:light-dark(#1d8f4e,#39c477);--may:light-dark(#b98200,#f0b832);--no:light-dark(#cc2f38,#ff6b72);--sent:light-dark(#3a64d8,#7d9cff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.05;margin:0;text-wrap:balance;letter-spacing:-.01em}
+h2{font-size:30px}h3{font-size:24px!important}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(4vw,16px)}
+.mut{color:var(--mut)}.sm{font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{padding:20px 0 8px}
+.top .row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.eyebrow{font-size:12px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);display:flex;align-items:center;gap:8px}
+.eyebrow::before{content:"";width:7px;height:7px;border-radius:50%;background:#3fb96b}
+.top h1{font-size:clamp(52px,13vw,76px);letter-spacing:-.02em;margin:14px 0 22px;line-height:.95}
+.top h1 em{color:var(--acc)}
+.save{font:500 13px/1 Inter,sans-serif;padding:9px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);white-space:nowrap}
+.tabs{display:inline-flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
+.tabs button{min-height:42px;padding:0 22px;border:0;border-radius:999px;background:transparent;color:var(--mut);font-weight:500;font-size:15px;transition:background .2s,color .2s}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.tabs .n{font-size:12px;margin-left:6px;opacity:.6}
+.rule{border:0;border-top:1px solid var(--line);margin:18px 0 0}
+</style>
+<header class="top">
+  <div class="wrap">
+    <div class="row"><span class="eyebrow" id="eyebrow">Your invites</span><span class="save" id="saveSt">Loading…</span></div>
+    <h1>Guest <em>List</em></h1>
+    <div class="tabs" role="tablist">
+      <button role="tab" id="tabEvents" aria-selected="true" data-act="tab" data-v="events">Invites<span class="n" id="nEv"></span></button>
+      <button role="tab" id="tabPeople" aria-selected="false" data-act="tab" data-v="people">People<span class="n" id="nPe"></span></button>
+    </div>
+    <hr class="rule">
+  </div>
+</header>
+
+<style>
+main{padding:20px 0 120px}
+.btn{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:500;font-size:15px;transition:border-color .2s,transform .2s;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;color:var(--ink);white-space:nowrap}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+@media(hover:hover){.btn:hover{border-color:var(--acc);transform:translateY(-2px)}}
+.btn.sm{min-height:38px;padding:0 14px;font-size:14px}
+.btn.ghost{border-color:transparent;background:transparent}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.bar .grow{flex:1 1 180px}
+input[type=text],input[type=search],input[type=tel],input[type=date],input[type=time],textarea{width:100%;min-height:46px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--card);font-size:16px}
+textarea{min-height:120px;resize:vertical;line-height:1.45}
+label.f{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px}
+.ev{display:block;width:100%;text-align:left;border:0;cursor:pointer}
+.ev h3{font-size:20px}
+.meter{display:flex;height:10px;border-radius:6px;overflow:hidden;background:var(--line);margin:12px 0 6px}
+.meter i{display:block;height:100%}
+.counts{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:1px}
+.empty{text-align:center;padding:40px 16px;border:1px dashed var(--line);border-radius:18px}
+.empty h2{font-size:32px;margin-bottom:6px}
+.empty .bar{justify-content:center;margin:16px 0 0}
+</style>
+<main><div class="wrap" id="view"></div></main>
+
+<style>
+.ehead h2{font-size:44px;margin:6px 0 4px}
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:16px 0}
+.stat{background:var(--card);border-radius:16px;padding:10px 8px;text-align:center;border:1px solid var(--line);cursor:pointer}
+.stat b{display:block;font:400 34px/1 var(--serif)}
+.stat span{font-size:13px;color:var(--mut)}
+.stat[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.guest{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;padding:14px 0;border-bottom:1px solid var(--line);align-items:center}
+.guest .nm{font-weight:600}
+.handles{font-size:13px;color:var(--mut);overflow-wrap:anywhere}
+.pill{font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;white-space:nowrap;color:#fff}
+.acts{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}
+.rsvp{display:inline-flex;border:1px solid var(--line);border-radius:999px;background:var(--card);overflow:hidden;margin-left:auto}
+.rsvp button{min-height:38px;padding:0 11px;border:0;background:transparent;font-size:14px;font-weight:600}
+.rsvp button+button{border-left:1px solid var(--line)}
+.rsvp button[aria-pressed=true][data-s=yes]{background:var(--yes);color:#fff}
+.rsvp button[aria-pressed=true][data-s=maybe]{background:var(--may);color:#fff}
+.rsvp button[aria-pressed=true][data-s=no]{background:var(--no);color:#fff}
+.preview{white-space:pre-wrap;background:var(--card);border-left:4px solid var(--acc);padding:12px 14px;border-radius:0 12px 12px 0;font-size:15px}
+details.msg{margin:4px 0 16px}
+details.msg summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.hint{font-size:13px;color:var(--mut);margin-top:4px}
+.person{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.av{flex:none;width:42px;height:42px;border-radius:50%;background:var(--card);border:1px solid var(--line);color:var(--acc);display:grid;place-items:center;font:italic 22px/1 var(--serif)}
+.person .info{flex:1}
+.cm{display:inline-block;font:500 11px/1 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);border:1px solid var(--acc);border-radius:99px;padding:4px 8px;margin-left:6px;vertical-align:2px}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--card);border:1px solid var(--line);margin:3px 4px 0 0}
+.person.sel{cursor:pointer}
+.person input{width:24px;height:24px;accent-color:var(--acc);flex:none;margin:0}
+.person.on{background:color-mix(in srgb,var(--acc) 9%,transparent)}
+.bulk{position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--ink);color:var(--bg);padding:12px max(4vw,16px) calc(12px + env(safe-area-inset-bottom))}
+.bulk .in{max-width:760px;margin:0 auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.bulk b{margin-right:auto}
+.bulk .btn{background:transparent;color:var(--bg);border-color:color-mix(in srgb,var(--bg) 35%,transparent)}
+.bulk .btn[disabled]{opacity:.4}
+@media(max-width:520px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.stat b{font-size:22px}}
+</style>
+
+<style>
+.scrim{position:fixed;inset:0;background:rgb(0 0 0/.45);display:none;z-index:20}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-height:92vh;overflow:auto;background:var(--bg);border-radius:20px 20px 0 0;padding:20px max(4vw,16px) 28px;z-index:21;display:none;max-width:760px;margin:0 auto;box-shadow:0 -10px 40px rgb(0 0 0/.25)}
+.open .scrim,.open .sheet{display:block}
+.open .sheet{animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(30px);opacity:0}}
+.sheet h2{font-size:32px;margin-bottom:6px}
+.sheet .foot{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:18px;position:sticky;bottom:-28px;background:var(--bg);padding:12px 0}
+.pick{display:flex;gap:12px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer;min-height:52px}
+.pick input{width:22px;height:22px;accent-color:var(--acc);flex:none}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.chip{min-height:36px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:500}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.chip[aria-pressed=true] .mut{color:inherit;opacity:.7}
+.big{font-size:40px;margin:4px 0 2px}
+.step{font-size:14px;color:var(--mut)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-size:15px;z-index:40;max-width:90vw;display:none}
+</style>
+<div id="ov"><div class="scrim" data-act="close"></div><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const ST={none:{l:'Not sent',c:'var(--mut)'},sent:{l:'Waiting',c:'var(--sent)'},yes:{l:'Going',c:'var(--yes)'},maybe:{l:'Maybe',c:'var(--may)'},no:{l:"Can't",c:'var(--no)'}};
+const ORDER=['yes','maybe','no','sent','none'];
+const DEF_MSG="Hey {name}! I'm putting together {event} on {when}{where}. Would love for you to come. Can you let me know if you're in?";
+let S={people:[],events:[]},view='events',cur=null,filter='all',q='',docRef=null,saveT=null,sendQ=[],sendI=0,selMode=false,sel=new Set(),pendingGuests=[],gf='',api=null,editG=null;
+const visPeople=()=>{const ql=q.toLowerCase();return S.people.filter(p=>(!gf||(p.tags||[]).includes(gf))&&(!ql||[p.name,p.phone,p.ig,p.snap,...(p.tags||[])].join(' ').toLowerCase().includes(ql)))};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,10);
+const ios=/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent)&&'ontouchend' in document;
+const P=id=>S.people.find(p=>p.id===id);
+const E=()=>S.events.find(e=>e.id===cur);
+const first=n=>String(n||'').trim().split(/\s+/)[0]||'';
+const clean=h=>String(h||'').trim().replace(/^@/,'').replace(/^https?:\/\/(www\.)?(instagram|snapchat)\.com\/(add\/)?/i,'').replace(/\/.*$/,'');
+
+function fmtWhen(e){
+  if(!e.date)return e.time?e.time.slice(0,5):'';
+  const [y,m,d]=e.date.split('-').map(Number);const dt=new Date(y,m-1,d);
+  let s=dt.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+  if(e.time)s+=' at '+e.time.slice(0,5);
+  return s;
+}
+function tplFor(e,p){const g=p&&p.id&&e.guests[p.id];return g&&g.msg?g.msg:(e.msg||DEF_MSG)}
+function msgFor(e,p,tpl){
+  return (tpl??tplFor(e,p)).replace(/\{name\}/g,first(p.name)).replace(/\{event\}/g,e.title||'something').replace(/\{when\}/g,fmtWhen(e)||'soon').replace(/\{where\}/g,e.where?' at '+e.where:'');
+}
+function counts(e){const c={none:0,sent:0,yes:0,maybe:0,no:0};for(const k in e.guests){if(P(k))c[e.guests[k].st]++}return c}
+
+/* ---------- storage ---------- */
+function save(){
+  $('saveSt').textContent='Saving…';
+  clearTimeout(saveT);
+  saveT=setTimeout(async()=>{
+    try{localStorage.setItem('guestlist',JSON.stringify(S))}catch(e){}
+    if(api){try{const r=await fetch('/api/state',{method:'PUT',headers:{'content-type':'application/json',authorization:'Bearer '+api},body:JSON.stringify(S)});$('saveSt').textContent=r.ok?'Synced':(r.status===401?'Sign in to sync':'Saved on this device only')}catch(e){$('saveSt').textContent='Offline · saved on this device'}}
+    else if(docRef){try{await docRef.set({json:JSON.stringify(S),at:Date.now()});$('saveSt').textContent='Saved'}catch(e){$('saveSt').textContent='Saved on this device only'}}
+    else $('saveSt').textContent='Saved on this device';
+  },500);
+}
+async function load(){
+  try{const l=localStorage.getItem('guestlist');if(l)S=JSON.parse(l)}catch(e){}
+  render();
+  const timer=setTimeout(()=>{if(!docRef)$('saveSt').textContent='Saved on this device'},10000);
+  try{
+    const w=window.claude;if(!w||!w.use){clearTimeout(timer);if(/^https?:$/.test(location.protocol))await apiLoad();else $('saveSt').textContent='Saved on this device';return}
+    const [db,user]=await Promise.all([w.use('db'),w.use('user')]);
+    if(!db||!user){clearTimeout(timer);$('saveSt').textContent='Saved on this device';return}
+    const id=await user.id();
+    const ref=db.collection('data/users/'+id).doc('guestlist');
+    const snap=await ref.get();
+    clearTimeout(timer);docRef=ref;
+    const d=snap&&(typeof snap.data==='function'?snap.data():snap);
+    if(d&&d.json){S=JSON.parse(d.json);render()}else if(S.people.length||S.events.length){save()}
+    $('saveSt').textContent='Synced';
+  }catch(e){clearTimeout(timer);$('saveSt').textContent='Saved on this device'}
+}
+
+async function apiLoad(tok){
+  tok=tok||(()=>{try{return localStorage.getItem('gl_token')}catch(e){return null}})();
+  if(!tok){pwSheet();$('saveSt').textContent='Sign in to sync';return}
+  try{
+    const r=await fetch('/api/state',{headers:{authorization:'Bearer '+tok}});
+    if(r.status===401){pwSheet(true);$('saveSt').textContent='Sign in to sync';return}
+    if(!r.ok){$('saveSt').textContent='Saved on this device';return}
+    api=tok;try{localStorage.setItem('gl_token',tok)}catch(e){}
+    const d=await r.json();
+    if(d&&Array.isArray(d.people)){S=d;render()}else if(S.people.length||S.events.length)save();
+    $('saveSt').textContent='Synced';
+  }catch(e){$('saveSt').textContent='Offline · saved on this device'}
+}
+function pwSheet(bad){
+  openSheet(`<h2>Sign in</h2><form id="pwForm"><p class="mut">Enter the app password you set on Cloudflare to sync your lists across devices.</p>${bad?'<p style="color:var(--no)">That password didn\'t work.</p>':''}
+  <label class="f" for="pw">Password</label><input type="password" id="pw" autocomplete="current-password" style="width:100%;min-height:46px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--card);font-size:16px">
+  <div class="foot"><button type="button" class="btn" data-act="close">Use offline</button><button class="btn pri">Sign in</button></div></form>`);
+}
+
+/* ---------- views ---------- */
+function render(){
+  const today=new Date(),td=`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+  const up=S.events.filter(e=>!e.date||e.date>=td).length;
+  $('eyebrow').textContent=`${up} upcoming · ${S.people.length} ${S.people.length===1?'person':'people'}`;
+  $('nEv').textContent=S.events.length||'';$('nPe').textContent=S.people.length||'';
+  $('tabEvents').setAttribute('aria-selected',view!=='people');
+  $('tabPeople').setAttribute('aria-selected',view==='people');
+  $('view').innerHTML=view==='people'?vPeople():view==='event'&&E()?vEvent():vEvents();
+}
+function meter(c,tot){return `<div class="meter">${ORDER.map(k=>c[k]?`<i style="width:${c[k]/tot*100}%;background:${ST[k].c}"></i>`:'').join('')}</div>`}
+function vEvents(){
+  const list=S.events.slice().sort((a,b)=>(a.date||'9').localeCompare(b.date||'9'));
+  const top=`<div class="bar"><h2 class="grow" style="font-size:34px">Your invites</h2><button class="btn pri" data-act="newEvent">+ New invite</button></div>`;
+  if(!list.length)return top+`<div class="empty"><h2>Nothing planned yet</h2><p class="mut">Make an invite, pick who's coming, then send everyone the same message one by one and track who's in.</p><div class="bar"><button class="btn pri" data-act="newEvent">Create an invite</button>${S.people.length?'':'<button class="btn" data-act="sample">Try with sample people</button>'}</div></div>`;
+  return top+list.map(e=>{const c=counts(e),tot=Object.values(c).reduce((a,b)=>a+b,0);
+    return `<button class="card ev" data-act="openEvent" data-id="${e.id}"><h3>${esc(e.title||'Untitled')}</h3><div class="mut sm">${esc(fmtWhen(e))}${e.where?' · '+esc(e.where):''}</div>${tot?meter(c,tot):'<p class="mut sm">No guests yet</p>'}${tot?`<div class="counts">${ORDER.filter(k=>c[k]).map(k=>`<span><i class="dot" style="background:${ST[k].c}"></i>${c[k]} ${ST[k].l}</span>`).join('')}</div>`:''}</button>`}).join('');
+}
+function vEvent(){
+  const e=E(),c=counts(e),tot=Object.values(c).reduce((a,b)=>a+b,0);
+  let ids=Object.keys(e.guests).filter(P);
+  if(filter!=='all')ids=ids.filter(k=>e.guests[k].st===filter);
+  ids.sort((a,b)=>ORDER.indexOf(e.guests[a].st)-ORDER.indexOf(e.guests[b].st)||P(a).name.localeCompare(P(b).name));
+  const sample=Object.keys(e.guests).map(P).filter(Boolean)[0]||{name:'Alex'};
+  return `<div class="ehead"><button class="btn ghost sm" data-act="tab" data-v="events" style="padding-left:0">‹ All invites</button>
+  <h2>${esc(e.title||'Untitled')}</h2><div class="mut">${esc(fmtWhen(e))}${e.where?' · '+esc(e.where):''}</div>
+  <div class="bar" style="margin-top:12px"><button class="btn pri" data-act="sendAll" ${c.none?'':'disabled style="opacity:.5"'}>Send invites${c.none?` (${c.none} left)`:''}</button><button class="btn" data-act="addGuests">+ Add guests</button><button class="btn" data-act="editEvent">Edit</button></div></div>
+  ${tot?`<div class="stats">${[['all','Invited',tot],['yes','Going',c.yes],['maybe','Maybe',c.maybe],['no',"Can't",c.no],['sent','Waiting',c.sent]].map(([k,l,n])=>`<button class="stat" aria-pressed="${filter===k}" data-act="filter" data-v="${k}"><b style="color:${k==='all'?'var(--ink)':ST[k].c}">${n}</b><span>${l}</span></button>`).join('')}</div>`:''}
+  <details class="msg"><summary>Message everyone gets ▾</summary><textarea id="msgBox" aria-label="Invite message">${esc(e.msg||DEF_MSG)}</textarea><div class="hint">Use {name} for their first name, {event}, {when} and {where}. Preview for ${esc(first(sample.name))}:</div><div class="preview" id="msgPrev">${esc(msgFor(e,sample,e.msg||DEF_MSG))}</div>${Object.values(e.guests).some(g=>g.msg)?`<div class="hint">${Object.values(e.guests).filter(g=>g.msg).length} guest(s) have their own custom message and won't get this one.</div>`:''}</details>
+  ${!tot?`<div class="empty"><h2>Who's invited?</h2><p class="mut">Pick people from your list, or by group.</p><div class="bar"><button class="btn pri" data-act="addGuests">Add guests</button></div></div>`:
+  ids.length?ids.map(k=>gRow(e,k)).join(''):`<p class="mut">Nobody here yet.</p>`}
+  ${tot?`<div class="bar" style="margin-top:20px"><button class="btn sm" data-act="copyList">Copy headcount</button><button class="btn sm ghost" data-act="delEvent" style="color:var(--no)">Delete invite</button></div>`:''}`;
+}
+function sendBtns(p,id){
+  const b=[];
+  if(p.phone)b.push(`<a class="btn sm" data-act="send" data-id="${id}" data-via="sms" href="${esc(smsLink(p,id))}">Text</a>`);
+  if(p.ig)b.push(`<a class="btn sm" data-act="send" data-id="${id}" data-via="ig" href="https://ig.me/m/${encodeURIComponent(p.ig)}" target="_blank" rel="noopener">Instagram</a>`);
+  if(p.snap)b.push(`<a class="btn sm" data-act="send" data-id="${id}" data-via="snap" href="https://www.snapchat.com/add/${encodeURIComponent(p.snap)}" target="_blank" rel="noopener">Snapchat</a>`);
+  b.push(`<button class="btn sm" data-act="send" data-id="${id}" data-via="copy">Copy</button>`);
+  return b.join('');
+}
+function smsLink(p,id){const e=E();return `sms:${p.phone.replace(/[^\d+]/g,'')}${ios?'&':'?'}body=${encodeURIComponent(msgFor(e,P(id)))}`}
+function handles(p){return [p.phone,p.ig&&'IG @'+p.ig,p.snap&&'Snap @'+p.snap].filter(Boolean).map(esc).join(' · ')||'No contact info'}
+function gRow(e,k){
+  const p=P(k),g=e.guests[k],s=ST[g.st];
+  return `<div class="guest"><div><div class="nm">${esc(p.name)}${g.msg?' <span class="cm">Custom message</span>':''}</div><div class="handles">${handles(p)}</div></div><span class="pill" style="background:${s.c}">${s.l}</span>
+  <div class="acts">${sendBtns(p,k)}<button class="btn sm" data-act="customMsg" data-id="${k}">${g.msg?'Edit message':'Custom message'}</button><span class="rsvp" role="group" aria-label="RSVP for ${esc(p.name)}">${['yes','maybe','no'].map(x=>`<button data-act="rsvp" data-id="${k}" data-s="${x}" aria-pressed="${g.st===x}">${ST[x].l}</button>`).join('')}</span></div></div>`;
+}
+function vPeople(){
+  const tags=[...new Set(S.people.flatMap(p=>p.tags||[]))].sort();
+  if(gf&&!tags.includes(gf))gf='';
+  const list=visPeople().sort((a,b)=>a.name.localeCompare(b.name));
+  const chips=tags.length?`<div class="chips" role="group" aria-label="Filter by group"><button class="chip" data-act="gf" data-v="" aria-pressed="${!gf}">All</button>${tags.map(t=>`<button class="chip" data-act="gf" data-v="${esc(t)}" aria-pressed="${gf===t}">${esc(t)} <span class="mut">${S.people.filter(p=>(p.tags||[]).includes(t)).length}</span></button>`).join('')}</div>`:'';
+  const top=`<div class="bar"><h2 class="grow" style="font-size:34px">People <span class="mut" style="font-weight:400">${S.people.length}</span></h2>${selMode?'<button class="btn pri" data-act="selDone">Done</button>':`${S.people.length?'<button class="btn" data-act="selStart">Select</button>':''}<button class="btn" data-act="import">Import</button><button class="btn pri" data-act="newPerson">+ Add</button>`}</div>`;
+  if(!S.people.length)return top+`<div class="empty"><h2>Your list is empty</h2><p class="mut">Add friends with their number, Instagram and Snapchat. You can import a contacts file (.vcf) or paste a list too.</p><div class="bar"><button class="btn pri" data-act="newPerson">Add a person</button><button class="btn" data-act="import">Import</button><button class="btn" data-act="sample">Try with sample people</button></div></div>`;
+  return top+`<input type="search" id="pSearch" placeholder="Search names, handles, groups" value="${esc(q)}" aria-label="Search people">`+chips+
+  (list.map(p=>{const on=sel.has(p.id);const inner=`<div class="av">${esc(first(p.name).charAt(0).toUpperCase()||'?')}</div><div class="info"><div style="font-weight:600">${esc(p.name)}</div><div class="handles">${handles(p)}</div>${(p.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>`;
+    return selMode?`<label class="person sel${on?' on':''}"><input type="checkbox" data-sel="${p.id}" ${on?'checked':''}>${inner}</label>`:`<div class="person">${inner}<button class="btn sm" data-act="editPerson" data-id="${p.id}">Edit</button></div>`}).join('')||'<p class="mut">No matches.</p>')+
+  (selMode?`<div class="bulk"><div class="in"><b>${sel.size} selected</b><button class="btn sm" data-act="selAll">${list.length&&list.every(p=>sel.has(p.id))?'Select none':'Select all'}</button><button class="btn sm" data-act="bulkGroup" ${sel.size?'':'disabled'}>Groups</button><button class="btn sm" data-act="bulkInvite" ${sel.size?'':'disabled'}>Invite to…</button><button class="btn sm" data-act="bulkDel" ${sel.size?'':'disabled'} style="color:var(--no)">Delete</button></div></div>`:'');
+}
+function bulkGroupSheet(){
+  const tags=[...new Set(S.people.flatMap(p=>p.tags||[]))].sort();
+  openSheet(`<h2>Groups for ${sel.size} ${sel.size===1?'person':'people'}</h2>
+  <label class="f" for="bTag">Group name</label><input type="text" id="bTag" placeholder="soccer" autocomplete="off">
+  ${tags.length?`<div class="chips">${tags.map(t=>`<button class="chip" data-act="tagFill" data-v="${esc(t)}">${esc(t)}</button>`).join('')}</div>`:''}
+  <div class="hint">Type a new group or tap an existing one, then add it to or remove it from everyone selected.</div>
+  <div class="foot"><button class="btn" data-act="close">Cancel</button><button class="btn" data-act="tagRemove">Remove group</button><button class="btn pri" data-act="tagAdd">Add group</button></div>`);
+}
+function bulkInviteSheet(){
+  if(!S.events.length){openSheet(`<h2>Invite ${sel.size} to…</h2><p class="mut">You don't have any invites yet.</p><div class="foot"><button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="bulkNewEvent">Create an invite</button></div>`);return}
+  openSheet(`<h2>Invite ${sel.size} ${sel.size===1?'person':'people'} to…</h2>${S.events.map(e=>`<button class="card ev" data-act="bulkToEvent" data-id="${e.id}"><h3>${esc(e.title||'Untitled')}</h3><div class="mut sm">${esc(fmtWhen(e))}${e.where?' · '+esc(e.where):''}</div></button>`).join('')}
+  <div class="foot"><button class="btn" data-act="close">Cancel</button><button class="btn" data-act="bulkNewEvent">+ New invite</button></div>`);
+}
+
+/* ---------- sheets ---------- */
+function openSheet(html){$('sheet').innerHTML=html;$('ov').className='open';const f=$('sheet').querySelector('input,textarea');if(f&&matchMedia('(min-width:700px)').matches)f.focus()}
+function closeSheet(){$('ov').className='';render()}
+function personSheet(p){
+  p=p||{id:'',name:'',phone:'',ig:'',snap:'',tags:[]};
+  openSheet(`<h2>${p.id?'Edit person':'Add a person'}</h2><form id="pForm" data-id="${p.id}">
+  <label class="f" for="fName">Name</label><input type="text" id="fName" required value="${esc(p.name)}" autocomplete="off">
+  <label class="f" for="fPhone">Phone (for texts)</label><input type="tel" id="fPhone" value="${esc(p.phone)}" placeholder="(555) 123-4567">
+  <label class="f" for="fIg">Instagram</label><input type="text" id="fIg" value="${esc(p.ig)}" placeholder="@username" autocapitalize="off">
+  <label class="f" for="fSnap">Snapchat</label><input type="text" id="fSnap" value="${esc(p.snap)}" placeholder="username" autocapitalize="off">
+  <label class="f" for="fTags">Groups</label><input type="text" id="fTags" value="${esc((p.tags||[]).join(', '))}" placeholder="college, soccer, work">
+  <div class="hint">Separate groups with commas. Groups let you invite a whole crew at once.</div>
+  <div class="foot">${p.id?'<button type="button" class="btn ghost" data-act="delPerson" style="color:var(--no);margin-right:auto">Delete</button>':''}<button type="button" class="btn" data-act="close">Cancel</button><button class="btn pri">Save</button></div></form>`);
+}
+function eventSheet(e){
+  e=e||{id:'',title:'',date:'',time:'',where:'',msg:DEF_MSG};
+  openSheet(`<h2>${e.id?'Edit invite':'New invite'}</h2><form id="eForm" data-id="${e.id}">
+  <label class="f" for="eTitle">What is it?</label><input type="text" id="eTitle" required value="${esc(e.title)}" placeholder="my birthday dinner">
+  <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px"><div><label class="f" for="eDate">Date</label><input type="date" id="eDate" value="${esc(e.date)}"></div><div><label class="f" for="eTime">Time</label><input type="time" id="eTime" value="${esc(e.time)}"></div></div>
+  <label class="f" for="eWhere">Where</label><input type="text" id="eWhere" value="${esc(e.where)}" placeholder="Lucia's, 408 W 7th">
+  <label class="f" for="eMsg">Message</label><textarea id="eMsg">${esc(e.msg)}</textarea>
+  <div class="hint">{name} becomes each person's first name.</div>
+  <div class="foot"><button type="button" class="btn" data-act="close">Cancel</button><button class="btn pri">${e.id?'Save':'Next: pick guests'}</button></div></form>`);
+}
+function guestSheet(){
+  const e=E(),tags=[...new Set(S.people.flatMap(p=>p.tags||[]))].sort();
+  if(!S.people.length){openSheet(`<h2>Add guests</h2><p class="mut">Your people list is empty. Add some people first.</p><div class="foot"><button class="btn" data-act="close">Close</button><button class="btn pri" data-act="goPeople">Go to People</button></div>`);return}
+  openSheet(`<h2>Add guests</h2><input type="search" id="gSearch" placeholder="Search" aria-label="Search people">
+  ${tags.length?`<div class="chips"><span class="sm mut" style="align-self:center">Groups:</span>${tags.map(t=>`<button class="chip" data-act="tagPick" data-v="${esc(t)}">${esc(t)}</button>`).join('')}<button class="chip" data-act="tagPick" data-v="*">Everyone</button></div>`:''}
+  <div id="gList">${S.people.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(p=>`<label class="pick" data-s="${esc([p.name,...(p.tags||[])].join(' ').toLowerCase())}"><input type="checkbox" value="${p.id}" ${e.guests[p.id]?'checked':''}><span><b style="font-weight:600">${esc(p.name)}</b><br><span class="handles">${handles(p)}</span></span></label>`).join('')}</div>
+  <div class="foot"><button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="saveGuests">Done</button></div>`);
+}
+function importSheet(){
+  openSheet(`<h2>Import people</h2>
+  <label class="f" for="vcf">From a contacts file (.vcf)</label><input type="file" id="vcf" accept=".vcf,text/vcard,text/x-vcard" multiple>
+  <div class="hint">iPhone: Contacts → select contacts → Share → Save to Files. Android: Contacts → Share or Export.</div>
+  <label class="f" for="paste">Or paste a list, one per line</label><textarea id="paste" placeholder="Name, phone, @instagram, snapchat&#10;Jordan Lee, 555-201-3344, @jordanlee, jlee22&#10;Maya Ortiz, , @maya.o"></textarea>
+  <div class="hint">Leave a spot empty if you don't have it. Instagram starts with @. Pasting a full backup here restores everything.</div>
+  <label class="f">Backup</label><button type="button" class="btn sm" data-act="backup">Copy full backup</button><div class="hint">Copies all your people and invites as text. Paste it into the box above in another copy of the app to move your data.</div>
+  <div class="foot"><button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="doImport">Import</button></div>`);
+}
+function customSheet(id){
+  const e=E(),p=P(id),g=e.guests[id];editG=id;
+  openSheet(`<h2>Message for ${esc(first(p.name))}</h2><p class="mut sm">Only ${esc(p.name)} gets this. Everyone else keeps the main message.</p>
+  <textarea id="cmBox" aria-label="Custom message">${esc(g.msg||e.msg||DEF_MSG)}</textarea>
+  <div class="hint">{name}, {event}, {when} and {where} still work. Preview:</div><div class="preview" id="cmPrev">${esc(msgFor(e,p,g.msg||e.msg||DEF_MSG))}</div>
+  <div class="foot">${g.msg?'<button class="btn ghost" data-act="cmReset" style="margin-right:auto">Use main message</button>':''}<button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="cmSave">Save</button></div>`);
+}
+function sendSheet(){
+  const e=E();
+  if(sendI>=sendQ.length){openSheet(`<h2>All sent 🎉</h2><p class="mut">Everyone on the list has been messaged. Mark people Going, Maybe or Can't as they reply.</p><div class="foot"><button class="btn pri" data-act="close">Done</button></div>`);return}
+  const id=sendQ[sendI],p=P(id);
+  openSheet(`<div class="step">${sendI+1} of ${sendQ.length}</div><h2 class="big">${esc(p.name)}</h2>${e.guests[id].msg?'<span class="cm">Custom message</span>':''}<div class="handles" style="margin-bottom:12px">${handles(p)}</div>
+  <div class="preview">${esc(msgFor(e,p))}</div>
+  <div class="bar" style="margin-top:14px">${sendBtns(p,id)}</div>
+  <div class="hint">Instagram and Snapchat don't let apps send DMs for you, so tapping them copies the message and opens their chat. Paste and hit send.</div>
+  <div class="foot"><button class="btn" data-act="close">Stop</button><button class="btn" data-act="skip">Skip</button><button class="btn pri" data-act="next">Sent, next ›</button></div>`);
+}
+
+/* ---------- actions ---------- */
+let toastT;function toast(t){const el=$('toast');el.textContent=t;el.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>el.style.display='none',2600)}
+async function copy(t){try{await navigator.clipboard.writeText(t);return true}catch(e){return false}}
+function parseVcf(txt){
+  const out=[];for(const card of txt.replace(/\r?\n[ \t]/g,'').split(/BEGIN:VCARD/i).slice(1)){
+    const lines=card.split(/\r?\n/);const get=re=>{const l=lines.find(x=>re.test(x));return l?l.slice(l.indexOf(':')+1).trim():''};
+    let name=get(/^FN[;:]/i);if(!name){const n=get(/^N[;:]/i).split(';');name=[n[1],n[0]].filter(Boolean).join(' ')}
+    const ig=get(/^(X-SOCIALPROFILE|IMPP)[^:]*instagram/i),sn=get(/^(X-SOCIALPROFILE|IMPP)[^:]*snapchat/i);
+    if(name)out.push({name,phone:get(/^TEL[;:]/i),ig:clean(ig.replace(/^x-apple:/i,'')),snap:clean(sn.replace(/^x-apple:/i,''))});
+  }return out;
+}
+function addPeople(arr){let n=0;for(const x of arr){if(!x.name)continue;if(S.people.some(p=>p.name.toLowerCase()===x.name.toLowerCase()&&(p.phone||'')===(x.phone||'')))continue;S.people.push({id:uid(),tags:[],...x});n++}return n}
+
+document.addEventListener('click',async ev=>{
+  const t=ev.target.closest('[data-act]');if(!t)return;
+  const a=t.dataset.act,id=t.dataset.id;
+  if(a==='tab'){view=t.dataset.v;cur=null;filter='all';selMode=false;sel.clear();render();scrollTo(0,0)}
+  else if(a==='selStart'){selMode=true;sel.clear();render()}
+  else if(a==='selDone'){selMode=false;sel.clear();render()}
+  else if(a==='gf'){gf=t.dataset.v;render()}
+  else if(a==='selAll'){const vis=visPeople();if(vis.every(p=>sel.has(p.id)))vis.forEach(p=>sel.delete(p.id));else vis.forEach(p=>sel.add(p.id));render()}
+  else if(a==='bulkGroup')bulkGroupSheet();
+  else if(a==='tagFill'){$('bTag').value=t.dataset.v}
+  else if(a==='tagAdd'||a==='tagRemove'){const v=$('bTag').value.trim();if(!v){$('bTag').focus();return}
+    for(const id of sel){const p=P(id);if(!p)continue;p.tags=p.tags||[];if(a==='tagAdd'){if(!p.tags.includes(v))p.tags.push(v)}else p.tags=p.tags.filter(x=>x!==v)}
+    save();closeSheet();toast(`${a==='tagAdd'?'Added':'Removed'} “${v}” for ${sel.size}`)}
+  else if(a==='bulkInvite')bulkInviteSheet();
+  else if(a==='bulkToEvent'){const e=S.events.find(x=>x.id===id);let n=0;for(const pid of sel)if(!e.guests[pid]){e.guests[pid]={st:'none'};n++}
+    save();selMode=false;sel.clear();cur=e.id;view='event';filter='all';closeSheet();scrollTo(0,0);toast(n?`Added ${n} to ${e.title}`:'They were already invited')}
+  else if(a==='bulkNewEvent'){pendingGuests=[...sel];selMode=false;sel.clear();eventSheet()}
+  else if(a==='bulkDel'){if(t.dataset.sure){const n=sel.size;S.people=S.people.filter(p=>!sel.has(p.id));S.events.forEach(e=>sel.forEach(id=>delete e.guests[id]));sel.clear();selMode=false;save();render();toast(`Deleted ${n}`)}else{t.dataset.sure=1;t.textContent=`Tap again to delete ${sel.size}`}}
+  else if(a==='close'){closeSheet()}
+  else if(a==='newEvent')eventSheet();
+  else if(a==='customMsg')customSheet(id);
+  else if(a==='cmSave'){const e=E(),v=$('cmBox').value.trim();e.guests[editG].msg=(v&&v!==(e.msg||DEF_MSG))?v:undefined;if(!e.guests[editG].msg)delete e.guests[editG].msg;save();closeSheet();toast('Message saved for '+first(P(editG).name))}
+  else if(a==='cmReset'){delete E().guests[editG].msg;save();closeSheet();toast('Back to the main message')}
+  else if(a==='editEvent')eventSheet(E());
+  else if(a==='openEvent'){cur=id;view='event';filter='all';render();scrollTo(0,0)}
+  else if(a==='filter'){filter=filter===t.dataset.v?'all':t.dataset.v;render()}
+  else if(a==='newPerson')personSheet();
+  else if(a==='editPerson')personSheet(P(id));
+  else if(a==='import')importSheet();
+  else if(a==='goPeople'){view='people';closeSheet()}
+  else if(a==='addGuests')guestSheet();
+  else if(a==='tagPick'){const v=t.dataset.v;for(const cb of $('gList').querySelectorAll('input')){const p=P(cb.value);if(v==='*'||(p.tags||[]).includes(v))cb.checked=true}}
+  else if(a==='saveGuests'){const e=E();for(const cb of $('gList').querySelectorAll('input')){if(cb.checked&&!e.guests[cb.value])e.guests[cb.value]={st:'none'};if(!cb.checked&&e.guests[cb.value]&&e.guests[cb.value].st==='none')delete e.guests[cb.value]}save();closeSheet()}
+  else if(a==='rsvp'){const g=E().guests[id];g.st=g.st===t.dataset.s?'sent':t.dataset.s;save();render()}
+  else if(a==='send'){
+    const e=E(),p=P(id),via=t.dataset.via,ok=await copy(msgFor(e,p));
+    if(e.guests[id].st==='none'){e.guests[id].st='sent';save()}
+    if(via==='copy')toast(ok?'Message copied':'Copy failed. Select the message and copy it.');
+    else if(via!=='sms')toast(ok?'Message copied. Paste it in the chat.':'Opening chat. Copy the message from the preview.');
+    if(!$('ov').className)setTimeout(render,50);
+  }
+  else if(a==='sendAll'){const e=E();sendQ=Object.keys(e.guests).filter(k=>P(k)&&e.guests[k].st==='none');sendI=0;sendSheet()}
+  else if(a==='next'){const e=E(),g=e.guests[sendQ[sendI]];if(g&&g.st==='none'){g.st='sent';save()}sendI++;sendSheet()}
+  else if(a==='skip'){sendI++;sendSheet()}
+  else if(a==='delEvent'){if(t.dataset.sure){S.events=S.events.filter(e=>e.id!==cur);cur=null;view='events';save();render()}else{t.dataset.sure=1;t.textContent='Tap again to delete'}}
+  else if(a==='delPerson'){if(t.dataset.sure){const pid=$('pForm').dataset.id;S.people=S.people.filter(p=>p.id!==pid);S.events.forEach(e=>delete e.guests[pid]);save();closeSheet()}else{t.dataset.sure=1;t.textContent='Tap again to delete'}}
+  else if(a==='copyList'){const e=E(),c=counts(e),line=k=>Object.keys(e.guests).filter(x=>P(x)&&e.guests[x].st===k).map(x=>P(x).name).join(', ')||'none';
+    const txt=`${e.title} (${fmtWhen(e)})\nGoing (${c.yes}): ${line('yes')}\nMaybe (${c.maybe}): ${line('maybe')}\nCan't (${c.no}): ${line('no')}\nNo reply (${c.sent+c.none}): ${[line('sent'),line('none')].filter(x=>x!=='none').join(', ')||'none'}`;
+    toast(await copy(txt)?'Headcount copied':'Copy failed')}
+  else if(a==='backup'){toast(await copy(JSON.stringify(S))?'Backup copied':'Copy failed')}
+  else if(a==='doImport'){const raw=$('paste').value.trim();
+    if(raw.startsWith('{')){try{const d=JSON.parse(raw);if(!Array.isArray(d.people)||!Array.isArray(d.events))throw 0;S=d;save();closeSheet();toast(`Restored ${d.people.length} people and ${d.events.length} invites`)}catch(e){toast("That backup couldn't be read")}return}
+    let arr=[];
+    for(const f of $('vcf').files)arr=arr.concat(parseVcf(await f.text()));
+    for(const l of $('paste').value.split('\n')){const [name,phone,...rest]=l.split(',').map(s=>s.trim());if(!name)continue;let ig='',snap='';for(const r of rest){if(!r)continue;if(r.startsWith('@')&&!ig)ig=clean(r);else if(!snap)snap=clean(r);else if(!ig)ig=clean(r)}arr.push({name,phone:phone||'',ig,snap})}
+    const n=addPeople(arr);save();closeSheet();toast(n?`Added ${n} ${n===1?'person':'people'}`:'Nobody new to add')}
+  else if(a==='sample'){addPeople([
+    {name:'Jordan Lee',phone:'555-201-3344',ig:'jordanlee',snap:'jlee22',tags:['college']},
+    {name:'Maya Ortiz',phone:'',ig:'maya.ortiz',snap:'',tags:['college','roommates']},
+    {name:'Sam Patel',phone:'555-418-9020',ig:'',snap:'sampatel',tags:['work']},
+    {name:'Riley Chen',phone:'555-730-1188',ig:'rileyc',snap:'',tags:['roommates']},
+    {name:'Devon Brooks',phone:'',ig:'',snap:'devonb',tags:['soccer']}]);
+    save();view='people';render();toast('Added 5 sample people. Delete them anytime.')}
+});
+document.addEventListener('submit',ev=>{
+  ev.preventDefault();const f=ev.target;
+  if(f.id==='pwForm'){const v=$('pw').value;if(v){$('ov').className='';apiLoad(v)}return}
+  if(f.id==='pForm'){const v=k=>$(k).value.trim();const d={name:v('fName'),phone:v('fPhone'),ig:clean(v('fIg')),snap:clean(v('fSnap')),tags:v('fTags').split(',').map(s=>s.trim()).filter(Boolean)};
+    if(f.dataset.id)Object.assign(P(f.dataset.id),d);else S.people.push({id:uid(),...d});save();closeSheet()}
+  if(f.id==='eForm'){const v=k=>$(k).value.trim();const d={title:v('eTitle'),date:v('eDate'),time:v('eTime'),where:v('eWhere'),msg:$('eMsg').value||DEF_MSG};
+    if(f.dataset.id){Object.assign(E(),d);save();closeSheet()}else{const e={id:uid(),guests:{},...d};pendingGuests.forEach(id=>{if(P(id))e.guests[id]={st:'none'}});const had=pendingGuests.length;pendingGuests=[];S.events.push(e);cur=e.id;view='event';save();if(had){closeSheet()}else{render();guestSheet()}}}
+});
+document.addEventListener('input',ev=>{
+  const t=ev.target;
+  if(t.dataset.sel){t.checked?sel.add(t.dataset.sel):sel.delete(t.dataset.sel);const y=scrollY;render();scrollTo(0,y);return}
+  if(t.id==='pSearch'){q=t.value;const pos=t.selectionStart;render();const n=$('pSearch');n.focus();n.setSelectionRange(pos,pos)}
+  if(t.id==='gSearch'){const s=t.value.toLowerCase();for(const l of $('gList').children)l.style.display=l.dataset.s.includes(s)?'':'none'}
+  if(t.id==='msgBox'){const e=E();e.msg=t.value;const p=Object.keys(e.guests).map(P).filter(Boolean)[0]||{name:'Alex'};$('msgPrev').textContent=msgFor(e,p,e.msg||DEF_MSG);save()}
+  if(t.id==='cmBox'){$('cmPrev').textContent=msgFor(E(),P(editG),t.value)}
+});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&$('ov').className)closeSheet()});
+load();
+}
+</script>
+</body>
