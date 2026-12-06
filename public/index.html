@@ -138,9 +138,28 @@ select.sel{width:100%;min-height:46px;padding:10px 12px;border:1px solid var(--l
 .tplUse b{font-weight:600}
 .cmx{display:inline-block;font:500 11px/1 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);border:1px solid var(--acc);border-radius:99px;padding:4px 8px;margin-left:6px;vertical-align:2px}
 .tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--card);border:1px solid var(--line);margin:3px 4px 0 0}
-.person.sel{cursor:pointer}
-.person input{width:24px;height:24px;accent-color:var(--acc);flex:none;margin:0}
-.person.on{background:color-mix(in srgb,var(--acc) 9%,transparent)}
+.person.sel,.pk{cursor:pointer}
+.person.on,.pk:has(input:checked){background:color-mix(in srgb,var(--acc) 9%,transparent)}
+button.av{padding:0;cursor:pointer}
+.av .chk{display:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:22;stroke-dashoffset:0}
+.person.on .av .chk,.pk:has(input:checked) .av .chk{animation:draw .22s ease-out}
+@keyframes draw{from{stroke-dashoffset:22}}
+.person.on .av,.pk:has(input:checked) .av{box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 22%,transparent)}
+.tagbox{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:48px;padding:7px 8px;border:1px solid var(--line);border-radius:14px;background:var(--card);cursor:text}
+.tagbox:focus-within{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 18%,transparent)}
+.tagbox input{flex:1 1 120px;min-width:120px;border:0;outline:0;background:transparent;font-size:16px;min-height:32px;padding:0 4px}
+.tchip{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;border-radius:99px;border:1px solid color-mix(in srgb,var(--acc) 35%,var(--line));background:color-mix(in srgb,var(--acc) 10%,var(--card));color:var(--ink);font-size:14px;font-weight:500;transition:background .15s,color .15s}
+.tchip.armed{background:var(--no);border-color:var(--no);color:#fff}
+.tchip.armed::after{content:"×";font-size:16px;line-height:1}
+.tagsug{margin-top:6px;border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden}
+.tagsug:empty{display:none}
+.sug{display:flex;justify-content:space-between;gap:10px;width:100%;min-height:44px;padding:0 14px;border:0;border-top:1px solid var(--line);background:none;text-align:left;font-size:15px;align-items:center}
+.sug:first-child{border-top:0}.sug small{color:var(--mut);font-size:12px}.sug.hi{background:color-mix(in srgb,var(--acc) 8%,transparent)}
+.sug.new{color:var(--acc);font-weight:600}
+.person.on .av,.pk:has(input:checked) .av{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+.person.on .av .ini,.pk:has(input:checked) .av .ini{display:none}.person.on .av .chk,.pk:has(input:checked) .av .chk{display:block}
+.vh{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.pk{position:relative;padding-inline:6px;border-radius:12px}
 .bulk{position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--ink);color:var(--bg);padding:12px max(4vw,16px) calc(12px + env(safe-area-inset-bottom))}
 .bulk .in{max-width:760px;margin:0 auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .bulk b{margin-right:auto}
@@ -336,6 +355,8 @@ function gRow(e,k){
   ${po.length?`<div class="pos">${po.map(x=>`<span class="pochip"><span>+1 ${esc(P(x).name)}</span><button data-act="rmPlus" data-id="${x}" aria-label="Remove ${esc(P(x).name)}">×</button></span>`).join('')}</div>`:''}</div>
   <div class="acts">${sendBtns(p,k)}<button class="btn sm" data-act="addPlus" data-id="${k}">+ Plus-one</button><button class="btn sm ghost" data-act="rmGuest" data-id="${k}" style="color:var(--no)">Remove</button><span class="rsvp" role="group" aria-label="RSVP for ${esc(p.name)}">${['yes','maybe','no'].map(x=>`<button data-act="rsvp" data-id="${k}" data-s="${x}" aria-pressed="${g.st===x}">${ST[x].l}</button>`).join('')}</span></div></div>`;
 }
+function pInfo(p){const h=histSum(p.id);return `<div class="info"><div style="font-weight:600">${esc(p.name)}</div><div class="handles">${handles(p)}</div>${h.n?`<div class="att">Came to ${h.c} of ${h.n} past event${h.n===1?'':'s'}</div>`:''}${(p.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>`}
+const ini=p=>esc(first(p.name).charAt(0).toUpperCase()||'?');
 function vPeople(){
   const tags=[...new Set(ppl().flatMap(p=>p.tags||[]))].sort();
   if(gf&&!tags.includes(gf))gf='';
@@ -344,8 +365,8 @@ function vPeople(){
   const top=`<div class="bar"><h2 class="grow" style="font-size:34px">People <span class="mut" style="font-weight:400">${ppl().length}</span></h2>${selMode?'<button class="btn pri" data-act="selDone">Done</button>':`${ppl().length?'<button class="btn" data-act="selStart">Select</button>':''}<button class="btn" data-act="import">Import</button><button class="btn pri" data-act="newPerson">+ Add</button>`}</div>`;
   if(!ppl().length)return top+`<div class="empty"><h2>Your list is empty</h2><p class="mut">Add friends with their number, Instagram and Snapchat. You can import a contacts file (.vcf) or paste a list too.</p><div class="bar"><button class="btn pri" data-act="newPerson">Add a person</button><button class="btn" data-act="import">Import</button><button class="btn" data-act="sample">Try with sample people</button></div></div>`;
   return top+`<input type="search" id="pSearch" placeholder="Search names, handles, groups" value="${esc(q)}" aria-label="Search people">`+chips+
-  (list.map(p=>{const on=sel.has(p.id);const inner=`<div class="av">${esc(first(p.name).charAt(0).toUpperCase()||'?')}</div><div class="info"><div style="font-weight:600">${esc(p.name)}</div><div class="handles">${handles(p)}</div>${(()=>{const h=histSum(p.id);return h.n?`<div class="att">Came to ${h.c} of ${h.n} past event${h.n===1?'':'s'}</div>`:''})()}${(p.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>`;
-    return selMode?`<label class="person sel${on?' on':''}"><input type="checkbox" data-sel="${p.id}" ${on?'checked':''}>${inner}</label>`:`<div class="person">${inner}<button class="btn sm" data-act="editPerson" data-id="${p.id}">Edit</button></div>`}).join('')||'<p class="mut">No matches.</p>')+
+  (list.map(p=>{const on=sel.has(p.id);
+    return `<div class="person${selMode?' sel':''}${on?' on':''}"${selMode?` data-act="selTog" data-id="${p.id}"`:''}><button type="button" class="av" data-act="selTog" data-id="${p.id}" aria-pressed="${on}" aria-label="Select ${esc(p.name)}"><span class="ini">${ini(p)}</span><svg class="chk" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.2 4.2L18.5 7.8"/></svg></button>${pInfo(p)}${selMode?'':`<button class="btn sm" data-act="editPerson" data-id="${p.id}">Edit</button>`}</div>`}).join('')||'<p class="mut">No matches.</p>')+
   (selMode?`<div class="bulk"><div class="in"><b>${sel.size} selected</b><button class="btn sm" data-act="selAll">${list.length&&list.every(p=>sel.has(p.id))?'Select none':'Select all'}</button><button class="btn sm" data-act="bulkGroup" ${sel.size?'':'disabled'}>Groups</button><button class="btn sm" data-act="bulkInvite" ${sel.size?'':'disabled'}>Invite to…</button><button class="btn sm" data-act="bulkDel" ${sel.size?'':'disabled'} style="color:var(--no)">Delete</button></div></div>`:'');
 }
 function bulkGroupSheet(){
@@ -365,6 +386,21 @@ function bulkInviteSheet(){
 /* ---------- sheets ---------- */
 function openSheet(html){$('sheet').innerHTML=html;$('ov').className='open';const f=$('sheet').querySelector('input,textarea');if(f&&matchMedia('(min-width:700px)').matches)f.focus()}
 function closeSheet(){$('ov').className='';render()}
+const allTags=()=>[...new Set(ppl().flatMap(x=>x.tags||[]))];
+const tagN=t=>ppl().filter(x=>(x.tags||[]).includes(t)).length;
+const tchip=t=>`<button type="button" class="tchip" data-act="tchip" data-v="${esc(t)}" aria-label="${esc(t)}, tap twice to remove">${esc(t)}</button>`;
+function tagVals(){return [...$('tagChips').querySelectorAll('.tchip')].map(c=>c.dataset.v)}
+function tagSync(){$('fTags').value=tagVals().join(', ')}
+function tagSug(){
+  const box=$('tagSug');if(!box)return;const q=tr($('tagIn').value).toLowerCase(),have=tagVals().map(x=>x.toLowerCase());
+  if(document.activeElement!==$('tagIn')&&!q){box.innerHTML='';return}
+  let m=allTags().filter(t=>!have.includes(t.toLowerCase())&&(!q||t.toLowerCase().includes(q)));
+  m.sort((a,b)=>(q?(b.toLowerCase().startsWith(q)-a.toLowerCase().startsWith(q)):0)||tagN(b)-tagN(a)||a.localeCompare(b));m=m.slice(0,6);
+  const exact=allTags().some(t=>t.toLowerCase()===q)||have.includes(q);
+  box.innerHTML=m.map((t,i)=>`<button type="button" class="sug${i===0?' hi':''}" data-act="sugPick" data-v="${esc(t)}"><span>${esc(t)}</span><small>${tagN(t)} ${tagN(t)===1?'person':'people'}</small></button>`).join('')+(q&&!exact?`<button type="button" class="sug new${m.length?'':' hi'}" data-act="sugPick" data-v="${esc(tr($('tagIn').value))}">+ Create “${esc(tr($('tagIn').value))}”</button>`:'');
+}
+function addTag(v){v=tr(v);if(!v)return;const ex=allTags().find(t=>t.toLowerCase()===v.toLowerCase());v=ex||v;if(!tagVals().some(t=>t.toLowerCase()===v.toLowerCase()))$('tagChips').insertAdjacentHTML('beforeend',tchip(v));$('tagIn').value='';tagSync();tagSug()}
+function disarm(){document.querySelectorAll('.tchip.armed').forEach(c=>c.classList.remove('armed'))}
 function personSheet(p){
   p=p||{id:'',name:'',phone:'',ig:'',snap:'',tags:[]};
   openSheet(`<h2>${p.id?'Edit person':'Add a person'}</h2><form id="pForm" data-id="${p.id}">
@@ -372,8 +408,10 @@ function personSheet(p){
   <label class="f" for="fPhone">Phone (for texts)</label><input type="tel" id="fPhone" value="${esc(p.phone)}" placeholder="(555) 123-4567">
   <label class="f" for="fIg">Instagram</label><input type="text" id="fIg" value="${esc(p.ig)}" placeholder="@username" autocapitalize="off">
   <label class="f" for="fSnap">Snapchat</label><input type="text" id="fSnap" value="${esc(p.snap)}" placeholder="username" autocapitalize="off">
-  <label class="f" for="fTags">Groups</label><input type="text" id="fTags" value="${esc((p.tags||[]).join(', '))}" placeholder="college, soccer, work">
-  <div class="hint">Separate groups with commas. Groups let you invite a whole crew at once.</div>
+  <label class="f">Groups</label><input type="hidden" id="fTags" value="${esc((p.tags||[]).join(', '))}">
+  <div class="tagbox" id="tagBox" data-act="tagFocus"><span id="tagChips" style="display:contents">${(p.tags||[]).map(tchip).join('')}</span><input type="text" id="tagIn" placeholder="${(p.tags||[]).length?'Add another…':'Search or add a group…'}" autocomplete="off" aria-label="Add a group"></div>
+  <div class="tagsug" id="tagSug" role="listbox"></div>
+  <div class="hint">Tap a group twice to remove it. Groups let you invite a whole crew at once.</div>
   ${p.id&&hist(p.id).length?`<label class="f">Attendance history</label><p class="att" style="margin:0 0 6px">Came to ${histSum(p.id).c} of ${histSum(p.id).n}</p><ul class="hist">${hist(p.id).map(({e,g})=>`<li><span><b>${esc(e.title||'Untitled')}</b><br><span class="handles">${esc(fmtDay(e.ended))}</span></span><span class="hl" style="color:${g.came?'var(--yes)':g.st==='no'?'var(--no)':'var(--mut)'}">${histLabel(g)}</span></li>`).join('')}</ul>`:''}
   <div class="foot">${p.id?'<button type="button" class="btn ghost" data-act="delPerson" style="color:var(--no);margin-right:auto">Delete</button>':''}<button type="button" class="btn" data-act="close">Cancel</button><button class="btn pri">Save</button></div></form>`);
 }
@@ -399,11 +437,17 @@ function updEPrev(){
 function guestSheet(){
   const e=E(),tags=[...new Set(ppl().flatMap(p=>p.tags||[]))].sort();
   if(!ppl().length){openSheet(`<h2>Add guests</h2><p class="mut">Your people list is empty. Add people there, or invite someone just for this event.</p><div class="foot"><button class="btn" data-act="close">Close</button><button class="btn" data-act="extNew">+ Someone new</button><button class="btn pri" data-act="goPeople">Go to People</button></div>`);return}
-  openSheet(`<h2>Add guests</h2><button class="btn sm" data-act="extNew" style="margin-bottom:10px">+ Someone not in your list</button><input type="search" id="gSearch" placeholder="Search" aria-label="Search people">
-  ${tags.length?`<div class="chips"><span class="sm mut" style="align-self:center">Groups:</span>${tags.map(t=>`<button class="chip" data-act="tagPick" data-v="${esc(t)}">${esc(t)}</button>`).join('')}<button class="chip" data-act="tagPick" data-v="*">Everyone</button></div>`:''}
-  <div id="gList">${ppl().sort((a,b)=>a.name.localeCompare(b.name)).map(p=>`<label class="pick" data-s="${esc([p.name,...(p.tags||[])].join(' ').toLowerCase())}"><input type="checkbox" value="${p.id}" ${e.guests[p.id]?'checked':''}><span><b style="font-weight:600">${esc(p.name)}</b>${(()=>{const h=histSum(p.id);return h.n?` <span class="att">came ${h.c}/${h.n}</span>`:''})()}<br><span class="handles">${handles(p)}</span></span></label>`).join('')}</div>
+  pgf='';
+  openSheet(`<div class="bar"><h2 class="grow">Add guests</h2><button class="btn sm" data-act="extNew">+ Someone new</button></div><input type="search" id="gSearch" placeholder="Search names, handles, groups" aria-label="Search people">
+  ${tags.length?`<div class="chips" id="gChips"><button class="chip" data-act="pgf" data-v="" aria-pressed="true">All</button>${tags.map(t=>`<button class="chip" data-act="pgf" data-v="${esc(t)}" aria-pressed="false">${esc(t)} <span class="mut">${ppl().filter(p=>(p.tags||[]).includes(t)).length}</span></button>`).join('')}</div>`:''}
+  <div class="bar" style="margin:4px 0 0"><span class="sm mut grow" id="gCount"></span><button class="btn sm ghost" data-act="pickAll">Select all shown</button></div>
+  <div id="gList">${ppl().sort((a,b)=>a.name.localeCompare(b.name)).map(p=>`<label class="person pk" data-s="${esc([p.name,p.phone,p.ig,p.snap,...(p.tags||[])].join(' ').toLowerCase())}" data-t="${esc('|'+(p.tags||[]).join('|')+'|')}"><input type="checkbox" class="vh" value="${p.id}" ${e.guests[p.id]?'checked':''}><span class="av"><span class="ini">${ini(p)}</span><svg class="chk" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.2 4.2L18.5 7.8"/></svg></span>${pInfo(p)}</label>`).join('')}</div>
   <div class="foot"><button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="saveGuests">Done</button></div>`);
+  pickCount();
 }
+let pgf='';
+function pickFilter(){const s=($('gSearch')||{}).value?.toLowerCase()||'';for(const l of $('gList').children)l.style.display=(l.dataset.s.includes(s)&&(!pgf||l.dataset.t.includes('|'+pgf+'|')))?'':'none'}
+function pickCount(){const n=$('gList').querySelectorAll('input:checked').length;$('gCount').textContent=`${n} selected`}
 function importSheet(){
   openSheet(`<h2>Import people</h2>
   <label class="f" for="vcf">From a contacts file (.vcf)</label><input type="file" id="vcf" accept=".vcf,text/vcard,text/x-vcard" multiple>
@@ -521,9 +565,10 @@ document.addEventListener('click',async ev=>{
   const a=t.dataset.act,id=t.dataset.id;
   if(a==='tab'){view=t.dataset.v;cur=null;filter='all';selMode=false;sel.clear();render();scrollTo(0,0)}
   else if(a==='selStart'){selMode=true;sel.clear();render()}
+  else if(a==='selTog'){sel.has(id)?sel.delete(id):sel.add(id);selMode=sel.size>0;const y=scrollY;render();scrollTo(0,y)}
   else if(a==='selDone'){selMode=false;sel.clear();render()}
   else if(a==='gf'){gf=t.dataset.v;render()}
-  else if(a==='selAll'){const vis=visPeople();if(vis.every(p=>sel.has(p.id)))vis.forEach(p=>sel.delete(p.id));else vis.forEach(p=>sel.add(p.id));render()}
+  else if(a==='selAll'){const vis=visPeople();if(vis.every(p=>sel.has(p.id)))vis.forEach(p=>sel.delete(p.id));else vis.forEach(p=>sel.add(p.id));selMode=sel.size>0;render()}
   else if(a==='bulkGroup')bulkGroupSheet();
   else if(a==='tagFill'){$('bTag').value=t.dataset.v}
   else if(a==='tagAdd'||a==='tagRemove'){const v=$('bTag').value.trim();if(!v){$('bTag').focus();return}
@@ -546,6 +591,9 @@ document.addEventListener('click',async ev=>{
     const n=Object.values(e.guests).filter(g=>g.came).length;save();cur=null;view='events';pastOpen=true;closeSheet();scrollTo(0,0);toast(`Archived · ${n} came`)}
   else if(a==='reopen'){delete E().ended;save();render();toast('Moved back to your invites')}
   else if(a==='cameTog'){const g=E().guests[id];g.came=!g.came;save();render()}
+  else if(a==='tchip'){if(t.classList.contains('armed')){t.remove();tagSync();tagSug()}else{disarm();t.classList.add('armed')}}
+  else if(a==='sugPick'){addTag(t.dataset.v);$('tagIn').focus()}
+  else if(a==='tagFocus'){disarm();$('tagIn').focus()}
   else if(a==='insVar'){const ta=$(t.dataset.t);if(!ta)return;const a0=ta.selectionStart??ta.value.length,b0=ta.selectionEnd??a0;ta.setRangeText(t.dataset.v,a0,b0,'end');ta.focus();ta.dispatchEvent(new Event('input',{bubbles:true}))}
   else if(a==='tplSave'){const e=E(),name=$('tName').value.trim()||e.title||'Untitled';const withG=$('tGuests')?$('tGuests').checked:false;
     const ids=withG?Object.keys(e.guests).filter(P):[];
@@ -567,7 +615,8 @@ document.addEventListener('click',async ev=>{
   else if(a==='import')importSheet();
   else if(a==='goPeople'){view='people';closeSheet()}
   else if(a==='addGuests')guestSheet();
-  else if(a==='tagPick'){const v=t.dataset.v;for(const cb of $('gList').querySelectorAll('input')){const p=P(cb.value);if(v==='*'||(p.tags||[]).includes(v))cb.checked=true}}
+  else if(a==='pgf'){pgf=t.dataset.v;for(const c of $('gChips').children)c.setAttribute('aria-pressed',c.dataset.v===pgf);pickFilter()}
+  else if(a==='pickAll'){const vis=[...$('gList').children].filter(l=>l.style.display!=='none').map(l=>l.querySelector('input'));const all=vis.every(c=>c.checked);vis.forEach(c=>c.checked=!all);pickCount()}
   else if(a==='saveGuests'){const e=E();for(const cb of $('gList').querySelectorAll('input')){if(cb.checked&&!e.guests[cb.value])e.guests[cb.value]={st:'none'};if(!cb.checked&&e.guests[cb.value]&&e.guests[cb.value].st==='none')delete e.guests[cb.value]}save();closeSheet()}
   else if(a==='rsvp'){const e=E(),g=e.guests[id];g.st=g.st===t.dataset.s?'sent':t.dataset.s;plusOf(e,id).forEach(x=>e.guests[x].st=g.st);save();render()}
   else if(a==='rmPlus'){const e=E();delete e.guests[id];cleanupExt(id);save();render()}
@@ -610,7 +659,7 @@ document.addEventListener('submit',ev=>{
     const p={id:uid(),name:v('xName'),phone:v('xPhone'),ig:clean(v('xIg')),snap:clean(v('xSnap')),tags:[]};if(!keep)p.ext=true;S.people.push(p);
     const of=v('xOf'),hg=of&&E().guests[of];const g={st:hg?hg.st:'none'};if(of)g.of=of;E().guests[p.id]=g;save();closeSheet();toast(`Added ${first(p.name)}${keep?' and saved to People':''}`);return}
   if(f.id==='pwForm'){const v=$('pw').value;if(v){$('ov').className='';apiLoad(v)}return}
-  if(f.id==='pForm'){const v=k=>$(k).value.trim();const d={name:v('fName'),phone:v('fPhone'),ig:clean(v('fIg')),snap:clean(v('fSnap')),tags:v('fTags').split(',').map(s=>s.trim()).filter(Boolean)};
+  if(f.id==='pForm'){if($('tagIn')&&tr($('tagIn').value))addTag($('tagIn').value);const v=k=>$(k).value.trim();const d={name:v('fName'),phone:v('fPhone'),ig:clean(v('fIg')),snap:clean(v('fSnap')),tags:v('fTags').split(',').map(s=>s.trim()).filter(Boolean)};
     if(f.dataset.id)Object.assign(P(f.dataset.id),d);else S.people.push({id:uid(),...d});save();closeSheet()}
   if(f.id==='eForm'){const v=k=>$(k).value.trim();const d={title:v('eTitle'),date:v('eDate'),time:v('eTime'),where:v('eWhere'),msg:$('eMsg').value||DEF_MSG};
     if(f.dataset.id){Object.assign(E(),d);save();closeSheet()}else{const e={id:uid(),guests:{},...d};pendingGuests.forEach(id=>{if(P(id)){e.guests[id]={st:'none'}}});const had=pendingGuests.length;pendingGuests=[];pendingCustoms={};tplUsed=null;tplNote='';bulkBase=[];S.events.push(e);cur=e.id;view='event';save();if(had){closeSheet()}else{render();guestSheet()}}}
@@ -621,10 +670,19 @@ document.addEventListener('input',ev=>{
   if(t.id==='pSearch'){q=t.value;const pos=t.selectionStart;render();const n=$('pSearch');n.focus();n.setSelectionRange(pos,pos)}
   if(t.closest&&t.closest('#eForm'))updEPrev();
   if(t.id==='tSearch'){const s=t.value.toLowerCase();for(const l of $('tList').children)l.style.display=l.dataset.s.includes(s)?'':'none'}
-  if(t.id==='gSearch'){const s=t.value.toLowerCase();for(const l of $('gList').children)l.style.display=l.dataset.s.includes(s)?'':'none'}
+  if(t.id==='gSearch')pickFilter();
+  if(t.id==='tagIn')tagSug();
+  if(t.closest&&t.closest('#gList'))pickCount();
   if(t.id==='msgBox'){const e=E();e.msg=t.value;const p=Object.keys(e.guests).map(P).filter(Boolean)[0]||{name:'Alex'};$('msgPrev').textContent=msgFor(e,p,e.msg||DEF_MSG);save()}
 });
-document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&$('ov').className)closeSheet()});
+document.addEventListener('focusin',ev=>{if(ev.target.id==='tagIn')tagSug()});
+document.addEventListener('focusout',ev=>{if(ev.target.id==='tagIn')setTimeout(()=>{const a=document.activeElement;if(a&&(a.id==='tagIn'||a.closest&&a.closest('#tagSug')))return;if($('tagSug'))$('tagSug').innerHTML=''},180)});
+document.addEventListener('pointerdown',ev=>{if(ev.target.closest&&ev.target.closest('.sug'))ev.preventDefault()});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&$('ov').className)closeSheet();if(ev.target.id==='tagIn'){const i=ev.target;
+    if(ev.key==='Enter'||ev.key===','){ev.preventDefault();const h=$('tagSug').querySelector('.sug.hi')||$('tagSug').querySelector('.sug');if(h)addTag(h.dataset.v);else if(tr(i.value))addTag(i.value)}
+    else if(ev.key==='Backspace'&&!i.value){const last=[...$('tagChips').children].pop();if(last){ev.preventDefault();if(last.classList.contains('armed')){last.remove();tagSync();tagSug()}else{disarm();last.classList.add('armed')}}}
+    else if(ev.key==='ArrowDown'||ev.key==='ArrowUp'){const ss=[...$('tagSug').querySelectorAll('.sug')];if(!ss.length)return;ev.preventDefault();let k=ss.findIndex(x=>x.classList.contains('hi'));ss.forEach(x=>x.classList.remove('hi'));k=(k+(ev.key==='ArrowDown'?1:-1)+ss.length)%ss.length;ss[k].classList.add('hi')}
+    else disarm()}});
 load();
 }
 </script>
