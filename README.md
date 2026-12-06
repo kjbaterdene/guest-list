@@ -2,8 +2,8 @@
 
 <p align="center">
   <b>Invite your people, one message at a time, and always know who's coming.</b><br>
-  A tiny, self-hosted RSVP tracker for game nights, birthdays and everything in between.<br>
-  Runs free on a single Cloudflare Worker.
+  More personal and less noise than a group chat.<br>
+  Great for game nights, birthdays and everything in between.
 </p>
 
 <p align="center">
@@ -35,7 +35,7 @@ Pick who's invited, send everyone the same message through **Text, Instagram or 
 
 ## Screenshots
 
-| Write once, preview live | Send one by one | Send an update |
+| Write a message| Send invites one by one | Quickly send updates |
 |:---:|:---:|:---:|
 | <img src="docs/edit.png" width="240" alt="Edit invite with message variables and a live preview"> | <img src="docs/send.png" width="240" alt="Send invites, one person at a time"> | <img src="docs/update.png" width="240" alt="Send an update to Going and Maybe guests"> |
 
