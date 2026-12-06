@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Guest List</title>
+<meta name="theme-color" content="#f6f4ef" id="themeColor">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Guest List">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -14,6 +21,7 @@
    LAYOUT: one column, segmented pill tabs, sheets slide up from the bottom */
 :root{color-scheme:light dark;--bg:light-dark(#f6f4ef,#141311);--ink:light-dark(#1b1a17,#eeebe4);--mut:light-dark(#6b675e,#9a958a);--line:light-dark(#dcd7cc,#2e2c28);--card:light-dark(#fffdf8,#1b1a17);--acc:light-dark(#3c27ff,#8577ff);--onacc:light-dark(#fff,#141311);--serif:"Instrument Serif",Georgia,serif;--yes:light-dark(#1d8f4e,#39c477);--may:light-dark(#b98200,#f0b832);--no:light-dark(#cc2f38,#ff6b72);--sent:light-dark(#3a64d8,#7d9cff)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+html:root[data-gl-theme=light]{color-scheme:light}html:root[data-gl-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
 h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.05;margin:0;text-wrap:balance;letter-spacing:-.01em}
@@ -35,6 +43,10 @@ button{cursor:pointer}
 .eyebrow::before{content:"";width:7px;height:7px;border-radius:50%;background:#3fb96b}
 .top h1{font-size:clamp(52px,13vw,76px);letter-spacing:-.02em;margin:14px 0 22px;line-height:.95}
 .top h1 em{color:var(--acc)}
+.topr{display:flex;align-items:center;gap:8px;flex:none}
+.themeb{flex:none;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;padding:0;cursor:pointer;transition:border-color .2s,transform .2s}
+.themeb:hover{border-color:var(--acc);transform:translateY(-2px)}
+.themeb svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .save{font:500 13px/1 Inter,sans-serif;padding:9px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);white-space:nowrap}
 .tabs{display:inline-flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
 .tabs button{min-height:42px;padding:0 22px;border:0;border-radius:999px;background:transparent;color:var(--mut);font-weight:500;font-size:15px;transition:background .2s,color .2s}
@@ -45,7 +57,7 @@ button{cursor:pointer}
 </style>
 <header class="top">
   <div class="wrap">
-    <div class="row"><span class="eyebrow" id="eyebrow">Your invites</span><span class="save" id="saveSt">Loading…</span></div>
+    <div class="row"><span class="eyebrow" id="eyebrow">Your invites</span><span class="topr"><span class="save" id="saveSt">Loading…</span><button class="themeb" id="menuB" data-act="menu" aria-label="Menu" title="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></span></div>
     <h1>Guest <em>List</em></h1>
     <div class="tabs" role="tablist">
       <button role="tab" id="tabEvents" aria-selected="true" data-act="tab" data-v="events">Invites<span class="n" id="nEv"></span></button>
@@ -97,6 +109,7 @@ label.f{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
 .came{min-height:40px;padding:0 14px;border-radius:99px;border:1.5px solid color-mix(in srgb,var(--yes) 55%,transparent);background:var(--card);color:var(--yes);font-weight:600;font-size:14px}
 .came[aria-pressed=true]{background:var(--yes);border-color:var(--yes);color:#fff}
 .att{font-size:13px;color:var(--yes);font-weight:500}
+.att.zero{color:var(--mut)}
 .hist{list-style:none;margin:0;padding:0}.hist li{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.hl{font-size:14px;font-weight:600;text-align:right}
 .pos{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .pochip{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:0 2px 0 12px;font-size:14px;min-height:34px}
@@ -115,6 +128,27 @@ label.f{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
 .pill{font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;white-space:nowrap;color:#fff}
 .acts{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}
 .rsvp{display:inline-flex;gap:6px;margin-left:auto}
+[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+[data-hold].pressing{transform:scale(.985);transition:transform .45s ease-out;background:color-mix(in srgb,var(--acc) 6%,var(--card))}
+.hlist{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.hbtn{min-height:52px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-size:16px;font-weight:500;text-align:left;padding:0 16px}
+.hbtn.del{color:var(--no)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1;min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.mepill{display:inline-flex;align-items:center;gap:8px;margin-top:10px;min-height:34px;padding:0 14px;border-radius:99px;border:1px solid color-mix(in srgb,var(--c) 40%,var(--line));background:color-mix(in srgb,var(--c) 10%,var(--card));color:var(--ink);font-size:14px;font-weight:500}
+.mepill .dot{margin:0}
+.stat em{display:block;font:500 11px/1.2 Inter,sans-serif;font-style:normal;color:var(--acc);margin-top:2px}
+.stat.you{border-color:color-mix(in srgb,var(--acc) 45%,var(--line))}
+.headcount b{color:var(--ink);font-weight:600}
+.preset{border:1px solid var(--line);border-radius:16px;padding:10px;margin-top:8px;background:color-mix(in srgb,var(--card) 60%,var(--bg))}
+.prow2{display:flex;gap:6px;align-items:center;margin-bottom:6px}.prow2 input{flex:1;min-height:40px;font-weight:600}
+.preset textarea{min-height:84px}
+.preset .vars{display:none}.preset:focus-within .vars{display:flex}
+.linkb{border:0;background:none;padding:0 2px;color:var(--acc);font:inherit;font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.steps{margin:10px 0 0;padding-left:22px;line-height:1.6}.steps li{margin:6px 0}
+.rline{grid-column:1/-1;display:flex;align-items:center;gap:6px}
+.rline .btn{padding:0 8px}
 .rsvp button{--c:var(--yes);min-height:38px;padding:0 13px;border-radius:999px;border:1.5px solid color-mix(in srgb,var(--c) 55%,transparent);background:var(--card);color:var(--c);font-size:14px;font-weight:600}
 .rsvp button[data-s=maybe]{--c:var(--may)}.rsvp button[data-s=no]{--c:var(--no)}
 .rsvp button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}
@@ -122,7 +156,9 @@ label.f{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
 details.msg{margin:4px 0 16px}
 details.msg summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
 .hint{font-size:13px;color:var(--mut);margin-top:4px}
-.person{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.person{display:flex;gap:12px;align-items:center;padding:12px;margin:3px -12px;border-radius:16px;position:relative;transition:background .15s}
+.person+.person::before{content:"";position:absolute;left:12px;right:12px;top:-3px;height:1px;background:var(--line)}
+.person.on::before,.person.on+.person::before,.pk:has(input:checked)::before,.pk:has(input:checked)+.pk::before{opacity:0}
 .av{flex:none;width:42px;height:42px;border-radius:50%;background:var(--card);border:1px solid var(--line);color:var(--acc);display:grid;place-items:center;font:italic 22px/1 var(--serif)}
 .person .info{flex:1}
 .plus{display:inline-block;font:600 12px/1 Inter,sans-serif;background:var(--acc);color:var(--onacc);border-radius:99px;padding:4px 7px;vertical-align:2px}
@@ -159,7 +195,7 @@ button.av{padding:0;cursor:pointer}
 .person.on .av,.pk:has(input:checked) .av{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
 .person.on .av .ini,.pk:has(input:checked) .av .ini{display:none}.person.on .av .chk,.pk:has(input:checked) .av .chk{display:block}
 .vh{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
-.pk{position:relative;padding-inline:6px;border-radius:12px}
+
 .bulk{position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--ink);color:var(--bg);padding:12px max(4vw,16px) calc(12px + env(safe-area-inset-bottom))}
 .bulk .in{max-width:760px;margin:0 auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .bulk b{margin-right:auto}
@@ -192,6 +228,7 @@ button.av{padding:0;cursor:pointer}
 {
 const ST={none:{l:'Not sent',c:'var(--mut)'},sent:{l:'Waiting',c:'var(--sent)'},yes:{l:'Going',c:'var(--yes)'},maybe:{l:'Maybe',c:'var(--may)'},no:{l:"Can't",c:'var(--no)'}};
 const ORDER=['yes','maybe','no','sent','none'];
+const defMsg=()=>(S.settings&&tr(S.settings.defMsg||''))?S.settings.defMsg:DEF_MSG;
 const DEF_MSG="Hey {name}! I'm putting together {event} on {when} at {where}. Would love for you to come. Can you let me know if you're in?";
 let S={people:[],events:[]},view='events',cur=null,filter='all',q='',docRef=null,saveT=null,sendQ=[],sendI=0,selMode=false,sel=new Set(),pendingGuests=[],gf='',api=null,editG=null,tplNote='',draft=null,pendingCustoms={},tplUsed=null,bulkBase=[];
 const TPL=()=>(S.templates=S.templates||[]);
@@ -202,7 +239,12 @@ let pastOpen=false;
 function hist(pid){return S.events.filter(e=>e.ended&&e.guests[pid]).sort((a,b)=>b.ended.localeCompare(a.ended)).map(e=>({e,g:e.guests[pid]}))}
 function histSum(pid){const h=hist(pid);return {n:h.length,c:h.filter(x=>x.g.came).length}}
 function histLabel(g){return g.came?'Came':g.st==='yes'?"Said yes, didn't come":g.st==='maybe'?'Maybe, didn\'t come':g.st==='no'?"Couldn't make it":'No reply'}
-const VARS=['name','fullname','event','when','date','time','where'];
+const ICONS={auto:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>',light:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',dark:'<svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>'};
+let theme=(()=>{try{return localStorage.getItem('gl_theme')||'auto'}catch(e){return 'auto'}})();
+function effTheme(){if(theme!=='auto')return theme;const h=document.documentElement.dataset.theme;if(h==='light'||h==='dark')return h;return matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}
+function applyTheme(){const r=document.documentElement;if(theme==='auto')delete r.dataset.glTheme;else r.dataset.glTheme=theme;const tc=$('themeColor');if(tc)tc.content=effTheme()==='dark'?'#141311':'#f6f4ef';}
+const VARS=['name','fullname','event','when','date','time','where','host'];
+const hostName=()=>tr((S.settings||{}).host||'');
 const tr=v=>String(v??'').replace(/\s+/g,' ').trim();
 function norm(){for(const x of [...S.events,...(S.templates||[])]){for(const f of ['title','where'])if(typeof x[f]==='string'&&x[f]!==tr(x[f]))x[f]=tr(x[f]);for(const g of Object.values(x.guests&&!Array.isArray(x.guests)?x.guests:{})){delete g.plus;delete g.plusNames;delete g.msg}delete x.plus;delete x.customs}for(const p of S.people)if(p.name!==tr(p.name))p.name=tr(p.name);
   for(const e of S.events)if(!e.ended)for(const k in e.guests){const g=e.guests[k];if(g.of&&e.guests[g.of])g.st=e.guests[g.of].st}for(const x of [...S.events,...(S.templates||[])])if(x.msg)x.msg=x.msg.replace('{when}{where}','{when} at {where}').replace(/\{plusone\}/g,'').replace(/[ \t]+$/gm,'')}
@@ -225,10 +267,10 @@ function fmtWhen(e){
   if(e.time)s+=' at '+fmtTime(e.time);
   return s;
 }
-function tplFor(e){return e.msg||DEF_MSG}
+function tplFor(e){return e.msg||defMsg()}
 function msgFor(e,p,tpl){
   const d=e.date?(()=>{const [y,m,dd]=e.date.split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})})():'';
-  const V={name:first(p.name),fullname:p.name,event:e.title,when:[d,fmtTime(e.time)].filter(Boolean).join(', '),date:d,time:fmtTime(e.time),where:e.where};
+  const V={name:first(p.name),fullname:p.name,event:e.title,when:[d,fmtTime(e.time)].filter(Boolean).join(', '),date:d,time:fmtTime(e.time),where:e.where,host:hostName()};
   return (tpl??tplFor(e,p)).replace(/\{(\w+)\}/g,(m,k)=>k in V?tr(V[k]):m);
 }
 function counts(e){const c={none:0,sent:0,yes:0,maybe:0,no:0};for(const k in e.guests){if(P(k))c[e.guests[k].st]++}return c}
@@ -243,19 +285,19 @@ function save(){
   clearTimeout(saveT);
   saveT=setTimeout(async()=>{
     try{localStorage.setItem('guestlist',JSON.stringify(S))}catch(e){}
-    if(api){try{const r=await fetch('/api/state',{method:'PUT',headers:{'content-type':'application/json',authorization:'Bearer '+api},body:JSON.stringify(S)});$('saveSt').textContent=r.ok?'Synced':(r.status===401?'Sign in to sync':'Saved on this device only')}catch(e){$('saveSt').textContent='Offline · saved on this device'}}
-    else if(docRef){try{await docRef.set({json:JSON.stringify(S),at:Date.now()});$('saveSt').textContent='Saved'}catch(e){$('saveSt').textContent='Saved on this device only'}}
-    else $('saveSt').textContent='Saved on this device';
+    if(api){try{const r=await fetch('/api/state',{method:'PUT',headers:{'content-type':'application/json',authorization:'Bearer '+api},body:JSON.stringify(S)});$('saveSt').textContent=r.ok?'Synced':(r.status===401?'Sign in to sync':'Not synced')}catch(e){$('saveSt').textContent='Offline'}}
+    else if(docRef){try{await docRef.set({json:JSON.stringify(S),at:Date.now()});$('saveSt').textContent='Saved'}catch(e){$('saveSt').textContent='Not synced'}}
+    else $('saveSt').textContent='On this device';
   },500);
 }
 async function load(){
   try{const l=localStorage.getItem('guestlist');if(l)S=JSON.parse(l)}catch(e){}
   render();
-  const timer=setTimeout(()=>{if(!docRef)$('saveSt').textContent='Saved on this device'},10000);
+  const timer=setTimeout(()=>{if(!docRef)$('saveSt').textContent='On this device'},10000);
   try{
-    const w=window.claude;if(!w||!w.use){clearTimeout(timer);if(/^https?:$/.test(location.protocol))await apiLoad();else $('saveSt').textContent='Saved on this device';return}
+    const w=window.claude;if(!w||!w.use){clearTimeout(timer);if(/^https?:$/.test(location.protocol))await apiLoad();else $('saveSt').textContent='On this device';return}
     const [db,user]=await Promise.all([w.use('db'),w.use('user')]);
-    if(!db||!user){clearTimeout(timer);$('saveSt').textContent='Saved on this device';return}
+    if(!db||!user){clearTimeout(timer);$('saveSt').textContent='On this device';return}
     const id=await user.id();
     const ref=db.collection('data/users/'+id).doc('guestlist');
     const snap=await ref.get();
@@ -263,7 +305,7 @@ async function load(){
     const d=snap&&(typeof snap.data==='function'?snap.data():snap);
     if(d&&d.json){S=JSON.parse(d.json);render()}else if(S.people.length||S.events.length){save()}
     $('saveSt').textContent='Synced';
-  }catch(e){clearTimeout(timer);$('saveSt').textContent='Saved on this device'}
+  }catch(e){clearTimeout(timer);$('saveSt').textContent='On this device'}
 }
 
 async function apiLoad(tok){
@@ -272,12 +314,12 @@ async function apiLoad(tok){
   try{
     const r=await fetch('/api/state',{headers:{authorization:'Bearer '+tok}});
     if(r.status===401){pwSheet(true);$('saveSt').textContent='Sign in to sync';return}
-    if(!r.ok){$('saveSt').textContent='Saved on this device';return}
+    if(!r.ok){$('saveSt').textContent='On this device';return}
     api=tok;try{localStorage.setItem('gl_token',tok)}catch(e){}
     const d=await r.json();
     if(d&&Array.isArray(d.people)){S=d;render()}else if(S.people.length||S.events.length)save();
     $('saveSt').textContent='Synced';
-  }catch(e){$('saveSt').textContent='Offline · saved on this device'}
+  }catch(e){$('saveSt').textContent='Offline'}
 }
 function pwSheet(bad){
   openSheet(`<h2>Sign in</h2><form id="pwForm"><p class="mut">Enter the app password you set on Cloudflare to sync your lists across devices.</p>${bad?'<p style="color:var(--no)">That password didn\'t work.</p>':''}
@@ -296,15 +338,20 @@ function render(){
   $('tabPeople').setAttribute('aria-selected',view==='people');
   $('view').innerHTML=view==='people'?vPeople():view==='event'&&E()?vEvent():vEvents();
 }
-function meter(c,tot){return `<div class="meter">${ORDER.map(k=>c[k]?`<i style="width:${c[k]/tot*100}%;background:${ST[k].c}"></i>`:'').join('')}</div>`}
+function meter(c,tot){const segs=ORDER.filter(k=>c[k]).map(k=>[ST[k].c,c[k]/tot*100]);
+  if(segs.length===1)return `<div class="meter"><i style="width:100%;background:${segs[0][0]}"></i></div>`;
+  let acc=0;const st=[`${segs[0][0]} 0%`];
+  segs.forEach(([col,w],i)=>{acc+=w;if(i<segs.length-1){const n=segs[i+1],bw=Math.min(2.5,w/3,n[1]/3);st.push(`${col} ${(acc-bw).toFixed(2)}%`,`${n[0]} ${(acc+bw).toFixed(2)}%`)}});
+  st.push(`${segs[segs.length-1][0]} 100%`);
+  return `<div class="meter"><i style="width:100%;background:linear-gradient(90deg,${st.join(',')})"></i></div>`}
 function vEvents(){
   const list=S.events.filter(e=>!e.ended).sort((a,b)=>(a.date||'9').localeCompare(b.date||'9'));
   const past=S.events.filter(e=>e.ended).sort((a,b)=>b.ended.localeCompare(a.ended));
-  const pastHtml=past.length?`<button class="pasthead" data-act="pastTog" aria-expanded="${pastOpen}">Past events <span>${past.length}</span><b>${pastOpen?'▴':'▾'}</b></button>${pastOpen?past.map(e=>{const ids=Object.keys(e.guests).filter(P),came=ids.filter(k=>e.guests[k].came).length;return `<button class="card ev past" data-act="openEvent" data-id="${e.id}"><h3>${esc(e.title||'Untitled')}</h3><div class="mut sm">${esc(fmtDay(e.ended))}${e.where?' · '+esc(e.where):''}</div><div class="counts"><span><i class="dot" style="background:var(--yes)"></i>${came} came</span><span class="mut">of ${ids.length} invited</span></div></button>`}).join(''):''}`:'';
+  const pastHtml=past.length?`<button class="pasthead" data-act="pastTog" aria-expanded="${pastOpen}">Past events <span>${past.length}</span><b>${pastOpen?'▴':'▾'}</b></button>${pastOpen?past.map(e=>{const ids=Object.keys(e.guests).filter(P),came=ids.filter(k=>e.guests[k].came).length;return `<button class="card ev past" data-act="openEvent" data-id="${e.id}" data-hold="event" data-hid="${e.id}"><h3>${esc(e.title||'Untitled')}</h3><div class="mut sm">${esc(fmtDay(e.ended))}${e.where?' · '+esc(e.where):''}</div><div class="counts"><span><i class="dot" style="background:var(--yes)"></i>${came} came</span><span class="mut">of ${ids.length} invited</span></div></button>`}).join(''):''}`:'';
   const top=`<div class="bar"><h2 class="grow" style="font-size:34px">Your invites</h2><button class="btn pri" data-act="newEvent">+ New invite</button></div>`;
   if(!list.length)return top+`<div class="empty"><h2>${past.length?'Nothing coming up':'Nothing planned yet'}</h2><p class="mut">Make an invite, pick who's coming, then send everyone the same message one by one and track who's in.</p><div class="bar"><button class="btn pri" data-act="newEvent">Create an invite</button>${S.people.length?'':'<button class="btn" data-act="sample">Try with sample people</button>'}</div></div>`+pastHtml;
-  return top+list.map(e=>{const c=counts(e),tot=Object.values(c).reduce((a,b)=>a+b,0);
-    return `<button class="card ev" data-act="openEvent" data-id="${e.id}"><h3>${esc(e.title||'Untitled')}</h3><div class="mut sm">${esc(fmtWhen(e))}${e.where?' · '+esc(e.where):''}</div>${tot?meter(c,tot):'<p class="mut sm">No guests yet</p>'}${tot?`<div class="counts">${ORDER.filter(k=>c[k]).map(k=>`<span><i class="dot" style="background:${ST[k].c}"></i>${c[k]} ${ST[k].l}</span>`).join('')}</div>`:''}</button>`}).join('')+pastHtml;
+  return top+list.map(e=>{const c=counts(e);if(ME[e.me])c[e.me]++;const tot=Object.values(c).reduce((a,b)=>a+b,0);
+    return `<button class="card ev" data-act="openEvent" data-id="${e.id}" data-hold="event" data-hid="${e.id}"><h3>${esc(e.title||'Untitled')}</h3><div class="mut sm">${esc(fmtWhen(e))}${e.where?' · '+esc(e.where):''}</div>${tot?meter(c,tot):'<p class="mut sm">No guests yet</p>'}${tot?`<div class="counts">${ORDER.filter(k=>c[k]).map(k=>`<span><i class="dot" style="background:${ST[k].c}"></i>${c[k]} ${ST[k].l}</span>`).join('')}</div>`:''}</button>`}).join('')+pastHtml;
 }
 function vPast(e){
   const ids=Object.keys(e.guests).filter(P).sort((a,b)=>(e.guests[b].came?1:0)-(e.guests[a].came?1:0)||P(a).name.localeCompare(P(b).name));
@@ -326,37 +373,43 @@ function vEvent(){
   const sample=Object.keys(e.guests).map(P).filter(Boolean)[0]||{name:'Alex'};
   return `<div class="ehead"><button class="btn ghost sm" data-act="tab" data-v="events" style="padding-left:0">‹ All invites</button>
   <h2>${esc(e.title||'Untitled')}</h2><div class="mut">${esc(fmtWhen(e))}${e.where?' · '+esc(e.where):''}</div>
-  <div class="bar" style="margin-top:12px"><button class="btn pri" data-act="sendAll" ${toSend(e)?'':'disabled style="opacity:.5"'}>Send invites${toSend(e)?` (${toSend(e)} left)`:''}</button><button class="btn" data-act="addGuests">+ Add guests</button><button class="btn" data-act="editEvent">Edit details &amp; message</button>${tot?'':'<button class="btn" data-act="saveTpl">Save as template</button>'}</div></div>
-  ${tot?`<div class="stats">${[['all','Invited',tot],['yes','Going',c.yes],['maybe','Maybe',c.maybe],['no',"Can't",c.no],['sent','Waiting',c.sent]].map(([k,l,n])=>`<button class="stat" aria-pressed="${filter===k}" data-act="filter" data-v="${k}"><b style="color:${k==='all'?'var(--ink)':ST[k].c}">${n}</b><span>${l}</span></button>`).join('')}</div><p class="headcount">${c.yes} coming${plusC(e,'yes')?` (incl. ${plusC(e,'yes')} plus-one${plusC(e,'yes')===1?'':'s'})`:''}${c.maybe?` · ${c.maybe} maybe`:''}</p>`:''}
+  ${mePill(e)}
+  <div class="bar" style="margin-top:12px"><button class="btn pri" data-act="sendAll" ${toSend(e)?'':'disabled style="opacity:.5"'}>Send invites${toSend(e)?` (${toSend(e)} left)`:''}</button>${Object.keys(e.guests).some(k=>P(k)&&!isPO(e,k)&&['yes','maybe','sent'].includes(e.guests[k].st))?'<button class="btn" data-act="sendUpd">Send update</button>':''}<button class="btn" data-act="addGuests">+ Add guests</button><button class="btn" data-act="editEvent">Edit details &amp; message</button>${tot?'':'<button class="btn" data-act="saveTpl">Save as template</button>'}</div></div>
+  ${tot?`<div class="stats">${[['all','Invited',tot],['yes','Going',c.yes],['maybe','Maybe',c.maybe],['no',"Can't",c.no],['sent','Waiting',c.sent]].map(([k,l,n])=>{const you=meIs(e,k);return `<button class="stat${you?' you':''}" aria-pressed="${filter===k}" data-act="filter" data-v="${k}"><b style="color:${k==='all'?'var(--ink)':ST[k].c}">${n+(you?1:0)}</b><span>${l}</span></button>`}).join('')}</div><p class="headcount"><b>${c.yes+meN(e)} coming</b>${(()=>{const x=[e.me==='yes'?'you':'',plusC(e,'yes')?`${plusC(e,'yes')} plus-one${plusC(e,'yes')===1?'':'s'}`:''].filter(Boolean);return x.length?` (incl. ${x.join(' and ')})`:''})()}${c.maybe+(e.me==='maybe'?1:0)?` · ${c.maybe+(e.me==='maybe'?1:0)} maybe${e.me==='maybe'?' (incl. you)':''}`:''}</p>`:''}
   ${!tot?`<div class="empty"><h2>Who's invited?</h2><p class="mut">Pick people from your list, or by group.</p><div class="bar"><button class="btn pri" data-act="addGuests">Add guests</button></div></div>`:
   ids.length?groups(e,ids):`<p class="mut">Nobody here yet.</p>`}
   ${tot?`<div class="bar" style="margin-top:20px"><button class="btn sm pri" data-act="endEv">End event</button><button class="btn sm" data-act="hcImg">Headcount image</button><button class="btn sm ghost" data-act="copyList">Copy as text</button><button class="btn sm" data-act="saveTpl">Save as template</button><button class="btn sm ghost" data-act="delEvent" style="color:var(--no)">Delete invite</button></div>`:''}`;
 }
+const ME={yes:["You're going",'var(--yes)'],maybe:['You might go','var(--may)'],no:["You're not going",'var(--no)']};
+function mePill(e){const m=ME[e.me];return `<button class="mepill" data-act="editEvent" style="--c:${m?m[1]:'var(--mut)'}"><i class="dot" style="background:${m?m[1]:'var(--line)'}"></i>${m?m[0]:'Are you going? Set it in Edit'}</button>`}
+const meN=e=>e.me==='yes'?1:0;
+const meIs=(e,k)=>k==='all'?!!ME[e.me]:e.me===k;
 function groups(e,ids){
   const G=[['yes','Going'],['maybe','Maybe'],['no',"Can't"],['sent','Waiting for a reply'],['none','Not sent yet']];
   return G.map(([k,l])=>{const m=ids.filter(x=>e.guests[x].st===k&&!isPO(e,x));if(!m.length)return'';const pl=m.reduce((n,x)=>n+plusOf(e,x).length,0);
     return `<section class="gsec" style="--c:${ST[k].c}"><h3 class="grp"><i class="dot" style="background:${ST[k].c}"></i>${l}<span>${m.length}${pl?` +${pl}`:''}</span></h3>${m.map(x=>gRow(e,x)).join('')}</section>`}).join('');
 }
-function sendBtns(p,id){
-  const b=[];
-  if(p.phone)b.push(`<a class="btn sm" data-act="send" data-id="${id}" data-via="sms" href="${esc(smsLink(p,id))}">Text</a>`);
-  if(p.ig)b.push(`<a class="btn sm" data-act="send" data-id="${id}" data-via="ig" href="https://ig.me/m/${encodeURIComponent(p.ig)}" target="_blank" rel="noopener">Instagram</a>`);
-  if(p.snap)b.push(`<a class="btn sm" data-act="send" data-id="${id}" data-via="snap" href="https://www.snapchat.com/add/${encodeURIComponent(p.snap)}" target="_blank" rel="noopener">Snapchat</a>`);
-  b.push(`<button class="btn sm" data-act="send" data-id="${id}" data-via="copy">Copy</button>`);
+function sendBtns(p,id,upd){
+  const b=[],m=upd?' data-upd="1"':'';
+  if(p.phone)b.push(`<a class="btn sm" data-act="send" data-id="${id}" data-via="sms"${m} href="${esc(smsLink(p,id,upd))}">Text</a>`);
+  if(p.ig)b.push(`<a class="btn sm" data-act="send" data-id="${id}" data-via="ig"${m} href="https://ig.me/m/${encodeURIComponent(p.ig)}" target="_blank" rel="noopener">Instagram</a>`);
+  if(p.snap)b.push(`<a class="btn sm" data-act="send" data-id="${id}" data-via="snap"${m} href="https://www.snapchat.com/add/${encodeURIComponent(p.snap)}" target="_blank" rel="noopener">Snapchat</a>`);
+  b.push(`<button class="btn sm" data-act="send" data-id="${id}" data-via="copy"${m}>Copy</button>`);
   return b.join('');
 }
-function smsLink(p,id){const e=E();return `sms:${p.phone.replace(/[^\d+]/g,'')}${ios?'&':'?'}body=${encodeURIComponent(msgFor(e,P(id)))}`}
+function smsLink(p,id,upd){const e=E();return `sms:${p.phone.replace(/[^\d+]/g,'')}${ios?'&':'?'}body=${encodeURIComponent(upd?msgFor(e,P(id),e.updMsg||''):msgFor(e,P(id)))}`}
 function handles(p){return [p.phone,p.ig&&'IG @'+p.ig,p.snap&&'Snap @'+p.snap].filter(Boolean).map(esc).join(' · ')||'No contact info'}
 function gRow(e,k){
   const p=P(k),g=e.guests[k],s=ST[g.st];
   const host=g.of&&P(g.of);
   const po=plusOf(e,k);
-  return `<div class="guest"><div><div class="nm">${esc(p.name)}${po.length?` <span class="po">+${po.length}</span>`:''}</div><div class="handles">${p.ext?'Not in People · ':''}${handles(p)}</div>
+  return `<div class="guest" data-hold="guest" data-hid="${k}"><div><div class="nm">${esc(p.name)}${po.length?` <span class="po">+${po.length}</span>`:''}</div><div class="handles">${p.ext?'Not in People · ':''}${handles(p)}</div>
   ${po.length?`<div class="pos">${po.map(x=>`<span class="pochip"><span>+1 ${esc(P(x).name)}</span><button data-act="rmPlus" data-id="${x}" aria-label="Remove ${esc(P(x).name)}">×</button></span>`).join('')}</div>`:''}</div>
-  <div class="acts">${sendBtns(p,k)}<button class="btn sm" data-act="addPlus" data-id="${k}">+ Plus-one</button><button class="btn sm ghost" data-act="rmGuest" data-id="${k}" style="color:var(--no)">Remove</button><span class="rsvp" role="group" aria-label="RSVP for ${esc(p.name)}">${['yes','maybe','no'].map(x=>`<button data-act="rsvp" data-id="${k}" data-s="${x}" aria-pressed="${g.st===x}">${ST[x].l}</button>`).join('')}</span></div></div>`;
+  <div class="acts">${sendBtns(p,k)}<button class="btn sm" data-act="addPlus" data-id="${k}">+ Plus-one</button></div><div class="rline"><button class="btn sm ghost" data-act="rmGuest" data-id="${k}" style="color:var(--no)">Remove</button><span class="rsvp" role="group" aria-label="RSVP for ${esc(p.name)}">${['yes','maybe','no'].map(x=>`<button data-act="rsvp" data-id="${k}" data-s="${x}" aria-pressed="${g.st===x}">${ST[x].l}</button>`).join('')}</span></div></div>`;
 }
-function pInfo(p){const h=histSum(p.id);return `<div class="info"><div style="font-weight:600">${esc(p.name)}</div><div class="handles">${handles(p)}</div>${h.n?`<div class="att">Came to ${h.c} of ${h.n} past event${h.n===1?'':'s'}</div>`:''}${(p.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>`}
+function pInfo(p){const h=histSum(p.id);return `<div class="info"><div style="font-weight:600">${esc(p.name)}</div><div class="handles">${handles(p)}</div>${h.n?`<div class="att${h.c?'':' zero'}">Came to ${h.c} of ${h.n} past event${h.n===1?'':'s'}</div>`:''}${(p.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>`}
 const ini=p=>esc(first(p.name).charAt(0).toUpperCase()||'?');
+function bulkBar(list){return `<div class="bulk"><div class="in"><b>${sel.size} selected</b><button class="btn sm" data-act="selAll">${list.length&&list.every(p=>sel.has(p.id))?'Select none':'Select all'}</button><button class="btn sm" data-act="bulkGroup" ${sel.size?'':'disabled'}>Groups</button><button class="btn sm" data-act="bulkInvite" ${sel.size?'':'disabled'}>Invite to…</button><button class="btn sm" data-act="bulkDel" ${sel.size?'':'disabled'} style="color:var(--no)">Delete</button></div></div>`}
 function vPeople(){
   const tags=[...new Set(ppl().flatMap(p=>p.tags||[]))].sort();
   if(gf&&!tags.includes(gf))gf='';
@@ -366,8 +419,8 @@ function vPeople(){
   if(!ppl().length)return top+`<div class="empty"><h2>Your list is empty</h2><p class="mut">Add friends with their number, Instagram and Snapchat. You can import a contacts file (.vcf) or paste a list too.</p><div class="bar"><button class="btn pri" data-act="newPerson">Add a person</button><button class="btn" data-act="import">Import</button><button class="btn" data-act="sample">Try with sample people</button></div></div>`;
   return top+`<input type="search" id="pSearch" placeholder="Search names, handles, groups" value="${esc(q)}" aria-label="Search people">`+chips+
   (list.map(p=>{const on=sel.has(p.id);
-    return `<div class="person${selMode?' sel':''}${on?' on':''}"${selMode?` data-act="selTog" data-id="${p.id}"`:''}><button type="button" class="av" data-act="selTog" data-id="${p.id}" aria-pressed="${on}" aria-label="Select ${esc(p.name)}"><span class="ini">${ini(p)}</span><svg class="chk" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.2 4.2L18.5 7.8"/></svg></button>${pInfo(p)}${selMode?'':`<button class="btn sm" data-act="editPerson" data-id="${p.id}">Edit</button>`}</div>`}).join('')||'<p class="mut">No matches.</p>')+
-  (selMode?`<div class="bulk"><div class="in"><b>${sel.size} selected</b><button class="btn sm" data-act="selAll">${list.length&&list.every(p=>sel.has(p.id))?'Select none':'Select all'}</button><button class="btn sm" data-act="bulkGroup" ${sel.size?'':'disabled'}>Groups</button><button class="btn sm" data-act="bulkInvite" ${sel.size?'':'disabled'}>Invite to…</button><button class="btn sm" data-act="bulkDel" ${sel.size?'':'disabled'} style="color:var(--no)">Delete</button></div></div>`:'');
+    return `<div class="person sel${on?' on':''}" data-hold="person" data-hid="${p.id}" data-act="selTog" data-id="${p.id}"><button type="button" class="av" data-act="selTog" data-id="${p.id}" aria-pressed="${on}" aria-label="Select ${esc(p.name)}"><span class="ini">${ini(p)}</span><svg class="chk" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.2 4.2L18.5 7.8"/></svg></button>${pInfo(p)}${selMode?'':`<button class="btn sm" data-act="editPerson" data-id="${p.id}">Edit</button>`}</div>`}).join('')||'<p class="mut">No matches.</p>')+
+  (selMode?bulkBar(list):'');
 }
 function bulkGroupSheet(){
   const tags=[...new Set(S.people.flatMap(p=>p.tags||[]))].sort();
@@ -416,12 +469,13 @@ function personSheet(p){
   <div class="foot">${p.id?'<button type="button" class="btn ghost" data-act="delPerson" style="color:var(--no);margin-right:auto">Delete</button>':''}<button type="button" class="btn" data-act="close">Cancel</button><button class="btn pri">Save</button></div></form>`);
 }
 function eventSheet(e){
-  e=e||{id:'',title:'',date:'',time:'',where:'',msg:DEF_MSG};
+  e=e||{id:'',title:'',date:'',time:'',where:'',me:'yes',msg:defMsg()};const me=e.me||'';
   const hasT=!e.id&&TPL().length;
   openSheet(`<h2>${e.id?'Edit invite':'New invite'}</h2>${tplNote?`<div class="tplnote"><span>From template <b>${esc(tplNote)}</b>${pendingGuests.length?` · ${pendingGuests.length} guests`:''}</span><button type="button" class="btn sm ghost" data-act="tplClear">Clear</button></div>`:''}<form id="eForm" data-id="${e.id}">
   <label class="f" for="eTitle">What is it?</label><input type="text" id="eTitle" required value="${esc(e.title)}" placeholder="my birthday dinner">
   <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px"><div><label class="f" for="eDate">Date</label><input type="date" id="eDate" value="${esc(e.date)}"></div><div><label class="f" for="eTime">Time</label><input type="time" id="eTime" value="${esc(e.time)}"></div></div>
   <label class="f" for="eWhere">Where</label><input type="text" id="eWhere" value="${esc(e.where)}" placeholder="Lucia's, 408 W 7th">
+  <label class="f">Are you going?</label><div class="seg" id="eMe" data-v="${me}" role="group" aria-label="Are you going?">${[['yes','Going'],['maybe','Maybe'],['no','Not going']].map(([v,l])=>`<button type="button" data-act="meSet" data-v="${v}" aria-pressed="${me===v}">${l}</button>`).join('')}</div>
   <label class="f" for="eMsg">Message</label><textarea id="eMsg">${esc(e.msg)}</textarea>
   ${varChips('eMsg')}
   <div class="pvhead">Preview<span id="ePrevFor"></span></div><div class="bubble" id="ePrev"></div>
@@ -431,7 +485,7 @@ function eventSheet(e){
 function updEPrev(){
   const f=$('eForm');if(!f)return;const ev=f.dataset.id&&S.events.find(x=>x.id===f.dataset.id);
   const sid=ev?Object.keys(ev.guests).find(P):pendingGuests.find(P);const p=sid?P(sid):{name:'Alex'};
-  const tmp={title:$('eTitle').value,date:$('eDate').value,time:$('eTime').value,where:$('eWhere').value,msg:$('eMsg').value||DEF_MSG};
+  const tmp={title:$('eTitle').value,date:$('eDate').value,time:$('eTime').value,where:$('eWhere').value,msg:$('eMsg').value||defMsg()};
   $('ePrev').textContent=msgFor(tmp,p,tmp.msg);$('ePrevFor').textContent=` for ${first(p.name)}`+(sid?'':' (example)');
 }
 function guestSheet(){
@@ -471,8 +525,9 @@ async function hcCanvas(e){
   const SERIF='"Instrument Serif",Georgia,serif',SANS='Inter,system-ui,sans-serif',W=1080,pad=72;
   const c=counts(e),py=plusC(e,'yes'),pm=plusC(e,'maybe');
   const ids=Object.keys(e.guests).filter(P).sort((a,b)=>P(a).name.localeCompare(P(b).name));
-  const nm=k=>{const po=plusOf(e,k);return P(k).name+(po.length?' + '+po.map(x=>P(x).name).join(', '):'')};
-  const hs=ids.filter(k=>!isPO(e,k));const secs=[['Going',C.yes,hs.filter(k=>e.guests[k].st==='yes')],['Maybe',C.maybe,hs.filter(k=>e.guests[k].st==='maybe')],["Can't make it",C.no,hs.filter(k=>e.guests[k].st==='no')],['No reply yet',C.wait,hs.filter(k=>['sent','none'].includes(e.guests[k].st))]].filter(x=>x[2].length);
+  const YOU='__you';
+  const nm=k=>{if(k===YOU)return (hostName()||'You')+' (host)';const po=plusOf(e,k);return P(k).name+(po.length?' + '+po.map(x=>P(x).name).join(', '):'')};
+  const hs=ids.filter(k=>!isPO(e,k));const secs=[['Going',C.yes,[...(e.me==='yes'?[YOU]:[]),...hs.filter(k=>e.guests[k].st==='yes')]],['Maybe',C.maybe,[...(e.me==='maybe'?[YOU]:[]),...hs.filter(k=>e.guests[k].st==='maybe')]],["Can't make it",C.no,[...(e.me==='no'?[YOU]:[]),...hs.filter(k=>e.guests[k].st==='no')]],['No reply yet',C.wait,hs.filter(k=>['sent','none'].includes(e.guests[k].st))]].filter(x=>x[2].length);
   const wrap=(x,t,mw)=>{const out=[];let line='';for(const w of String(t).split(/\s+/)){const tr=line?line+' '+w:w;if(line&&x.measureText(tr).width>mw){out.push(line);line=w}else line=tr}if(line)out.push(line);return out};
   const fit=(x,t,mw)=>{if(x.measureText(t).width<=mw)return t;while(t.length>1&&x.measureText(t+'…').width>mw)t=t.slice(0,-1);return t+'…'};
   function run(x,draw){
@@ -480,15 +535,15 @@ async function hcCanvas(e){
     x.font=`500 24px ${SANS}`;x.fillStyle=C.mut;if('letterSpacing' in x)x.letterSpacing='3px';if(draw)x.fillText('HEADCOUNT',pad,y+20);if('letterSpacing' in x)x.letterSpacing='0px';y+=52;
     x.font=`84px ${SERIF}`;x.fillStyle=C.ink;for(const l of wrap(x,e.title||'Untitled',W-2*pad)){y+=80;if(draw)x.fillText(l,pad,y)}y+=18;
     const sub=[fmtWhen(e),e.where].filter(Boolean).join(' · ');if(sub){x.font=`30px ${SANS}`;x.fillStyle=C.mut;y+=36;if(draw)x.fillText(fit(x,sub,W-2*pad),pad,y)}
-    y+=40;const boxes=[[c.yes,'coming',C.yes],[c.maybe,'maybe',C.maybe],[c.no,"can't",C.no],[c.sent+c.none,'no reply',C.wait]];
+    y+=40;const boxes=[[c.yes+meN(e),'coming',C.yes],[c.maybe+(e.me==='maybe'?1:0),'maybe',C.maybe],[c.no+(e.me==='no'?1:0),"can't",C.no],[c.sent+c.none,'no reply',C.wait]];
     const bw=(W-2*pad-3*16)/4,bh=150;
     boxes.forEach(([n,l,col],i)=>{const bx=pad+i*(bw+16);if(draw){x.fillStyle='#fffdf8';x.strokeStyle=C.line;x.lineWidth=2;x.beginPath();x.roundRect(bx,y,bw,bh,22);x.fill();x.stroke();x.fillStyle=col;x.font=`84px ${SERIF}`;x.fillText(String(n),bx+22,y+88);x.fillStyle=C.mut;x.font=`500 24px ${SANS}`;x.fillText(l,bx+24,y+126)}});
-    y+=bh;if(py||pm){y+=40;x.font=`26px ${SANS}`;x.fillStyle=C.mut;if(draw)x.fillText(`Includes ${py+pm} plus-one${py+pm===1?'':'s'}`,pad,y)}
+    y+=bh;{const inc=[ME[e.me]&&e.me!=='no'?'you':'',py+pm?`${py+pm} plus-one${py+pm===1?'':'s'}`:''].filter(Boolean);if(inc.length){y+=40;x.font=`26px ${SANS}`;x.fillStyle=C.mut;if(draw)x.fillText('Includes '+inc.join(' and '),pad,y)}}
     const colW=(W-2*pad-32)/2;
     for(const [title,col,list] of secs){
       y+=64;if(draw){x.fillStyle=col;x.beginPath();x.arc(pad+8,y-10,8,0,7);x.fill()}
       x.font=`600 30px ${SANS}`;x.fillStyle=C.ink;if(draw)x.fillText(title,pad+28,y);const tw=x.measureText(title).width;
-      x.font=`500 26px ${SANS}`;x.fillStyle=col;if(draw)x.fillText(String(list.reduce((n,k)=>n+1+plusOf(e,k).length,0)),pad+40+tw,y);
+      x.font=`500 26px ${SANS}`;x.fillStyle=col;if(draw)x.fillText(String(list.reduce((n,k)=>n+1+(k===YOU?0:plusOf(e,k).length),0)),pad+40+tw,y);
       y+=14;if(draw){x.fillStyle=col;x.globalAlpha=.35;x.fillRect(pad,y,W-2*pad,2);x.globalAlpha=1}
       x.font=`30px ${SANS}`;x.fillStyle=C.ink;const rows=Math.ceil(list.length/2);
       list.forEach((k,i)=>{const col2=i>=rows,r=col2?i-rows:i;if(draw)x.fillText(fit(x,nm(k),colW),pad+(col2?colW+32:0),y+46+r*46)});
@@ -505,6 +560,45 @@ async function hcSheet(){
   const cv=await hcCanvas(e);hcBlob=await new Promise(r=>cv.toBlob(r,'image/png'));const url=cv.toDataURL('image/png');
   openSheet(`<h2>Headcount</h2><img src="${url}" alt="Headcount for ${esc(e.title||'invite')}" class="hcimg"><div class="hint">Press and hold the image to save or share it.</div>
   <div class="foot"><button class="btn" data-act="close">Close</button><button class="btn" data-act="hcCopy">Copy image</button><button class="btn pri" data-act="hcShare">Share</button></div>`);
+}
+function delPersonId(pid){S.people=S.people.filter(p=>p.id!==pid);S.events.forEach(e=>{delete e.guests[pid];for(const k in e.guests)if(e.guests[k].of===pid)delete e.guests[k].of});TPL().forEach(t=>{t.guests=(t.guests||[]).filter(x=>x!==pid)});sel.delete(pid)}
+let bip=null;
+const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function installSheet(){
+  const steps=isIOS?`<ol class="steps"><li>Open this site in <b>Safari</b>.</li><li>Tap the <b>Share</b> button (the square with an arrow).</li><li>Choose <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol>`
+    :`<ol class="steps"><li>Open this site in <b>Chrome</b>.</li><li>Tap the <b>⋮</b> menu.</li><li>Choose <b>Install app</b> or <b>Add to Home screen</b>.</li></ol>`;
+  openSheet(`<h2>Install Guest List</h2><p class="mut sm">It gets its own icon and opens full screen, like a normal app. It still opens when you're offline, using the copy saved on your phone.</p>${steps}<div class="foot"><button class="btn" data-act="menu">‹ Back</button><button class="btn pri" data-act="close">Got it</button></div>`);
+}
+function menuSheet(){
+  const st=S.settings||{};
+  openSheet(`<h2>Menu</h2>
+  <label class="f" for="hostIn">Your name</label><input type="text" id="hostIn" value="${esc(st.host||'')}" placeholder="e.g. Kenneth" autocomplete="name">
+  <div class="hint">Shown as the host on headcounts, and available as <code>{host}</code> in messages.</div>
+  <label class="f">Appearance</label><div class="seg" id="themeSeg">${[['auto','Device'],['light','Light'],['dark','Dark']].map(([v,l])=>`<button type="button" data-act="themeSet" data-v="${v}" aria-pressed="${theme===v}">${l}</button>`).join('')}</div>
+  ${isStandalone()?'':`<label class="f">App</label>${hosted?'<div class="hlist" style="margin-top:0"><button class="hbtn" data-act="installApp">Install app on this device</button></div>':'<div class="hint" style="margin-top:0">To install Guest List as an app, open your Cloudflare site on your phone and use <b>Install app</b> in this menu.</div>'}`}
+  <label class="f">Messages</label><div class="hlist" style="margin-top:0"><button class="hbtn" data-act="msgSettings">Default invite and update messages</button></div>
+  <label class="f">Your data</label><div class="hlist" style="margin-top:0"><button class="hbtn" data-act="import">Import people or a backup</button><button class="hbtn" data-act="backup">Copy full backup</button>${api?'<button class="hbtn del" data-act="signOut">Sign out on this device</button>':''}</div>
+  <div class="foot"><button class="btn pri" data-act="close">Done</button></div>`);
+}
+function presetRow(n,t){const id='pt'+uid();return `<div class="preset"><div class="prow2"><input type="text" class="pName" value="${esc(n)}" placeholder="Name, e.g. Running late" aria-label="Update message name"><button type="button" class="btn sm ghost" data-act="presetDel" style="color:var(--no)">Delete</button></div><textarea id="${id}" class="pText" placeholder="Message">${esc(t)}</textarea>${varChips(id)}</div>`}
+function msgSettingsSheet(){
+  const st=S.settings||{};
+  openSheet(`<h2>Messages</h2>
+  <label class="f" for="defMsgIn">Default invite message</label><textarea id="defMsgIn">${esc(st.defMsg||DEF_MSG)}</textarea>${varChips('defMsgIn')}
+  <div class="hint">New invites start with this. Invites you've already made keep their own message. <button type="button" class="linkb" data-act="defReset">Reset to original</button></div>
+  <label class="f">Update messages</label><div class="hint" style="margin-top:0">These show up under <b>Start from</b> when you send an update.</div>
+  <div id="presetList">${updPresets().map(([n,t])=>presetRow(n,t)).join('')}</div>
+  <button type="button" class="btn sm" data-act="presetAdd" style="margin-top:8px">+ Add update message</button> <button type="button" class="linkb" data-act="presetReset">Restore the originals</button>
+  <div class="foot"><button class="btn" data-act="menu">‹ Back</button><button class="btn pri" data-act="close">Done</button></div>`);
+}
+function presetSync(){S.settings={...(S.settings||{}),updPresets:[...$('presetList').querySelectorAll('.preset')].map(r=>[r.querySelector('.pName').value,r.querySelector('.pText').value])};save()}
+function holdSheet(kind,id){
+  let h='',b=[];
+  if(kind==='person'){const p=P(id);if(!p)return;h=esc(p.name);b=[`<button class="hbtn" data-act="hEditP" data-id="${id}">Edit person</button>`,`<button class="hbtn" data-act="selTog" data-id="${id}">Select</button>`,`<button class="hbtn del" data-act="hDelP" data-id="${id}">Delete person</button>`]}
+  if(kind==='event'){const e=S.events.find(x=>x.id===id);if(!e)return;h=esc(e.title||'Untitled');b=[`<button class="hbtn" data-act="hEditE" data-id="${id}">Edit details &amp; message</button>`,e.ended?`<button class="hbtn" data-act="hReopen" data-id="${id}">Reopen</button>`:`<button class="hbtn" data-act="hEndE" data-id="${id}">End event</button>`,`<button class="hbtn del" data-act="hDelE" data-id="${id}">Delete invite</button>`]}
+  if(kind==='guest'){const p=P(id);if(!p)return;h=esc(p.name);b=[p.ext?'':`<button class="hbtn" data-act="hEditP" data-id="${id}">Edit person</button>`,`<button class="hbtn del" data-act="hRmG" data-id="${id}">Remove from invite</button>`]}
+  openSheet(`<h2>${h}</h2><div class="hlist">${b.join('')}</div><div class="foot"><button class="btn" data-act="close">Cancel</button></div>`);
 }
 function extSheet(hostId){
   const e=E(),hosts=Object.keys(e.guests).filter(P).sort((a,b)=>P(a).name.localeCompare(P(b).name));
@@ -536,6 +630,35 @@ function tplSheet(){
   ${n?`<label class="pick"><input type="checkbox" id="tGuests" checked><span>Include the guest list (${n})</span></label>`:''}
   <div class="foot"><button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="tplSave">Save template</button></div>`);
 }
+const updPresets=()=>(S.settings&&Array.isArray(S.settings.updPresets))?S.settings.updPresets:UPD_PRESETS;
+const UPD_PRESETS=[['Time change',"Heads up {name}, {event} is now {when}. Still at {where}."],['New place',"Heads up {name}, {event} moved to {where}. Still {when}."],['Reminder',"Reminder: {event} is {when} at {where}. See you there!"],['Cancelled',"Sorry {name}, {event} on {date} is cancelled. I'll let you know when we reschedule."]];
+const UPD_GROUPS=[['yes','Going'],['maybe','Maybe'],['sent','Waiting']];
+let updSel=new Set(['yes','maybe','sent']),updQ=[],updI=0;
+const updList=e=>Object.keys(e.guests).filter(k=>P(k)&&!isPO(e,k)&&updSel.has(e.guests[k].st)).sort((a,b)=>ORDER.indexOf(e.guests[a].st)-ORDER.indexOf(e.guests[b].st)||P(a).name.localeCompare(P(b).name));
+function updSheet(){
+  const e=E(),cnt=k=>Object.keys(e.guests).filter(x=>P(x)&&!isPO(e,x)&&e.guests[x].st===k).length;
+  openSheet(`<h2>Send an update</h2><p class="mut sm">Message the people who might show up. Their RSVP doesn't change.</p>
+  <label class="f">Who gets it</label><div class="chips" id="updWho" style="margin-top:0">${UPD_GROUPS.map(([k,l])=>`<button type="button" class="chip" data-act="updWho" data-v="${k}" aria-pressed="${updSel.has(k)}" style="--c:${ST[k].c}"><i class="dot" style="background:${ST[k].c}"></i>${l} <span class="mut">${cnt(k)}</span></button>`).join('')}</div>
+  <label class="f">Start from</label><div class="chips" style="margin-top:0">${updPresets().filter(x=>tr(x[1])).map(([l],i)=>`<button type="button" class="chip" data-act="updPreset" data-v="${i}">${l}</button>`).join('')}</div>
+  <label class="f" for="uMsg">Message</label><textarea id="uMsg" placeholder="What's changed?">${esc(e.updMsg||'')}</textarea>
+  ${varChips('uMsg')}
+  <div class="hint">Changed the time or place? Update it in <b>Edit details &amp; message</b> first, so {when} and {where} are current.</div>
+  <div class="pvhead">Preview<span id="uPrevFor"></span></div><div class="bubble" id="uPrev"></div>
+  <div class="foot"><button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="updStart" id="updGo"></button></div>`);
+  updPrev();
+}
+function updPrev(){const e=E();if(!$('uMsg'))return;e.updMsg=$('uMsg').value;const L=updList(e),p=L.length?P(L[0]):{name:'Alex'};
+  $('uPrev').textContent=e.updMsg.trim()?msgFor(e,p,e.updMsg):'Your update will show here.';$('uPrevFor').textContent=` for ${first(p.name)}`+(L.length?'':' (example)');
+  const g=$('updGo');g.textContent=L.length?`Start sending (${L.length})`:'Nobody selected';g.disabled=!L.length||!e.updMsg.trim();g.style.opacity=g.disabled?.5:1}
+function updStepSheet(){
+  const e=E();
+  if(updI>=updQ.length){openSheet(`<h2>Update sent</h2><p class="mut">You messaged ${updQ.length} ${updQ.length===1?'person':'people'}. Their RSVPs are unchanged.</p><div class="foot"><button class="btn pri" data-act="close">Done</button></div>`);return}
+  const id=updQ[updI],p=P(id),g=e.guests[id];
+  openSheet(`<div class="step">Update ${updI+1} of ${updQ.length} · ${ST[g.st].l}</div><h2 class="big">${esc(p.name)}</h2><div class="handles" style="margin-bottom:12px">${handles(p)}</div>
+  <div class="bubble" style="margin-left:0">${esc(msgFor(e,p,e.updMsg))}</div>
+  <div class="bar" style="margin-top:14px">${sendBtns(p,id,true)}</div>
+  <div class="foot"><button class="btn" data-act="close">Stop</button><button class="btn" data-act="updSkip">Skip</button><button class="btn pri" data-act="updNext">Sent, next ›</button></div>`);
+}
 function sendSheet(){
   const e=E();
   if(sendI>=sendQ.length){openSheet(`<h2>All sent 🎉</h2><p class="mut">Everyone on the list has been messaged. Mark people Going, Maybe or Can't as they reply.</p><div class="foot"><button class="btn pri" data-act="close">Done</button></div>`);return}
@@ -560,12 +683,27 @@ function parseVcf(txt){
 }
 function addPeople(arr){let n=0;for(const x of arr){if(!x.name)continue;if(S.people.some(p=>p.name.toLowerCase()===x.name.toLowerCase()&&(p.phone||'')===(x.phone||'')))continue;S.people.push({id:uid(),tags:[],...x});n++}return n}
 
+let holdT=null,holdXY=null,held=false;
+function holdStart(ev){const el=ev.target.closest&&ev.target.closest('[data-hold]');if(!el||$('ov').className||selMode&&el.dataset.hold==='person')return;
+  if(ev.target.closest('button,a,input,textarea,select,label')&&ev.target.closest('button,a,input,textarea,select,label')!==el)return;
+  holdXY=[ev.clientX,ev.clientY];clearTimeout(holdT);el.classList.add('pressing');
+  holdT=setTimeout(()=>{held=true;setTimeout(()=>held=false,700);el.classList.remove('pressing');try{navigator.vibrate&&navigator.vibrate(12)}catch(x){}holdSheet(el.dataset.hold,el.dataset.hid)},480)}
+function holdEnd(){clearTimeout(holdT);holdT=null;document.querySelectorAll('.pressing').forEach(x=>x.classList.remove('pressing'))}
+document.addEventListener('pointerdown',holdStart);
+document.addEventListener('pointerup',holdEnd);document.addEventListener('pointercancel',holdEnd);
+document.addEventListener('pointermove',ev=>{if(holdT&&holdXY&&Math.hypot(ev.clientX-holdXY[0],ev.clientY-holdXY[1])>10)holdEnd()});
+document.addEventListener('scroll',holdEnd,{passive:true});
+document.addEventListener('contextmenu',ev=>{const el=ev.target.closest&&ev.target.closest('[data-hold]');if(!el)return;ev.preventDefault();if(held||$('ov').className)return;holdEnd();holdSheet(el.dataset.hold,el.dataset.hid);held=true;setTimeout(()=>held=false,400)});
+document.addEventListener('click',ev=>{if(held){held=false;ev.preventDefault();ev.stopImmediatePropagation()}},true);
 document.addEventListener('click',async ev=>{
   const t=ev.target.closest('[data-act]');if(!t)return;
   const a=t.dataset.act,id=t.dataset.id;
   if(a==='tab'){view=t.dataset.v;cur=null;filter='all';selMode=false;sel.clear();render();scrollTo(0,0)}
   else if(a==='selStart'){selMode=true;sel.clear();render()}
-  else if(a==='selTog'){sel.has(id)?sel.delete(id):sel.add(id);selMode=sel.size>0;const y=scrollY;render();scrollTo(0,y)}
+  else if(a==='selTog'){const was=selMode;sel.has(id)?sel.delete(id):sel.add(id);selMode=sel.size>0;const fromSheet=!!$('ov').className;if(fromSheet)$('ov').className='';
+    const row=document.querySelector(`.person[data-hid="${CSS.escape(id)}"]`);
+    if(!fromSheet&&row&&was&&selMode){const on=sel.has(id);row.classList.toggle('on',on);row.querySelector('.av').setAttribute('aria-pressed',on);const bb=document.querySelector('.bulk');if(bb)bb.outerHTML=bulkBar(visPeople())}
+    else{const y=scrollY;render();scrollTo(0,y)}}
   else if(a==='selDone'){selMode=false;sel.clear();render()}
   else if(a==='gf'){gf=t.dataset.v;render()}
   else if(a==='selAll'){const vis=visPeople();if(vis.every(p=>sel.has(p.id)))vis.forEach(p=>sel.delete(p.id));else vis.forEach(p=>sel.add(p.id));selMode=sel.size>0;render()}
@@ -585,6 +723,24 @@ document.addEventListener('click',async ev=>{
   else if(a==='addPlus')extSheet(id);
   else if(a==='rmGuest'){if(t.dataset.sure){const e=E();const po=plusOf(e,id);delete e.guests[id];po.forEach(x=>{delete e.guests[x];cleanupExt(x)});cleanupExt(id);save();render()}else{t.dataset.sure=1;t.textContent='Tap again to remove'}}
   else if(a==='extNew')extSheet();
+  else if(a==='menu')menuSheet();
+  else if(a==='installApp'){if(bip){const p=bip;bip=null;$('ov').className='';p.prompt();try{await p.userChoice}catch(x){}}else installSheet()}
+  else if(a==='msgSettings')msgSettingsSheet();
+  else if(a==='defReset'){$('defMsgIn').value=DEF_MSG;S.settings={...(S.settings||{})};delete S.settings.defMsg;save();toast('Back to the original message')}
+  else if(a==='presetAdd'){$('presetList').insertAdjacentHTML('beforeend',presetRow('',''));const r=$('presetList').lastElementChild;r.querySelector('.pName').focus();presetSync()}
+  else if(a==='presetDel'){if(t.dataset.sure){t.closest('.preset').remove();presetSync()}else{t.dataset.sure=1;t.textContent='Tap again'}}
+  else if(a==='presetReset'){S.settings={...(S.settings||{})};delete S.settings.updPresets;save();msgSettingsSheet();toast('Original update messages restored')}
+  else if(a==='themeSet'){theme=t.dataset.v;try{localStorage.setItem('gl_theme',theme)}catch(e){}applyTheme();for(const b of $('themeSeg').children)b.setAttribute('aria-pressed',b.dataset.v===theme)}
+  else if(a==='signOut'){try{localStorage.removeItem('gl_token');localStorage.removeItem('guestlist')}catch(e){}api=null;location.reload()}
+  else if(a==='theme'){theme=effTheme()==='dark'?'light':'dark';try{localStorage.setItem('gl_theme',theme)}catch(e){}applyTheme()}
+  else if(a==='meSet'){const g=$('eMe');const v=g.dataset.v===t.dataset.v?'':t.dataset.v;g.dataset.v=v;for(const b of g.children)b.setAttribute('aria-pressed',b.dataset.v===v)}
+  else if(a==='hEditP'){personSheet(P(id))}
+  else if(a==='hDelP'){if(t.dataset.sure){delPersonId(id);selMode=sel.size>0;save();closeSheet();toast('Deleted')}else{t.dataset.sure=1;t.textContent='Tap again to delete'}}
+  else if(a==='hEditE'){cur=id;view='event';render();eventSheet(E())}
+  else if(a==='hEndE'){cur=id;view='event';render();endSheet()}
+  else if(a==='hReopen'){delete S.events.find(x=>x.id===id).ended;save();closeSheet();toast('Moved back to your invites')}
+  else if(a==='hDelE'){if(t.dataset.sure){S.events=S.events.filter(x=>x.id!==id);if(cur===id){cur=null;view='events'}save();closeSheet();toast('Invite deleted')}else{t.dataset.sure=1;t.textContent='Tap again to delete'}}
+  else if(a==='hRmG'){if(t.dataset.sure){const e=E(),po=plusOf(e,id);delete e.guests[id];po.forEach(x=>{delete e.guests[x];cleanupExt(x)});cleanupExt(id);save();closeSheet()}else{t.dataset.sure=1;t.textContent='Tap again to remove'}}
   else if(a==='pastTog'){pastOpen=!pastOpen;render()}
   else if(a==='endEv')endSheet();
   else if(a==='endSave'){const e=E(),td=todayStr();if(!e.date)e.date=td;e.ended=e.date;for(const cb of $('endList').querySelectorAll('input'))e.guests[cb.value].came=cb.checked;
@@ -597,15 +753,15 @@ document.addEventListener('click',async ev=>{
   else if(a==='insVar'){const ta=$(t.dataset.t);if(!ta)return;const a0=ta.selectionStart??ta.value.length,b0=ta.selectionEnd??a0;ta.setRangeText(t.dataset.v,a0,b0,'end');ta.focus();ta.dispatchEvent(new Event('input',{bubbles:true}))}
   else if(a==='tplSave'){const e=E(),name=$('tName').value.trim()||e.title||'Untitled';const withG=$('tGuests')?$('tGuests').checked:false;
     const ids=withG?Object.keys(e.guests).filter(P):[];
-    const t={id:uid(),name,title:e.title,time:e.time,where:e.where,msg:e.msg||DEF_MSG,guests:ids};
+    const t={id:uid(),name,title:e.title,time:e.time,where:e.where,me:e.me,msg:e.msg||defMsg(),guests:ids};
     const i=TPL().findIndex(x=>x.name.toLowerCase()===name.toLowerCase());if(i>=0)TPL()[i]=t;else TPL().push(t);
     save();closeSheet();toast(i>=0?`Updated template “${name}”`:`Saved template “${name}”`)}
-  else if(a==='pickTpl'){draft={id:'',title:$('eTitle').value,date:$('eDate').value,time:$('eTime').value,where:$('eWhere').value,msg:$('eMsg').value};tplPickSheet()}
+  else if(a==='pickTpl'){draft={id:'',title:$('eTitle').value,date:$('eDate').value,time:$('eTime').value,where:$('eWhere').value,me:$('eMe').dataset.v,msg:$('eMsg').value};tplPickSheet()}
   else if(a==='tplBack')eventSheet(draft);
   else if(a==='useTpl'){const t=TPL().find(x=>x.id===id);
     pendingGuests=[...new Set([...bulkBase,...(t.guests||[])])].filter(P);pendingCustoms={};tplUsed=t.id;tplNote=t.name;
-    eventSheet({...draft,title:t.title||draft.title,time:t.time||'',where:t.where||'',msg:t.msg||DEF_MSG});setTimeout(()=>{const d=$('eDate');if(d&&!d.value)d.focus()},50)}
-  else if(a==='tplClear'){draft={id:'',title:$('eTitle').value,date:$('eDate').value,time:$('eTime').value,where:$('eWhere').value,msg:$('eMsg').value};pendingGuests=[...bulkBase];pendingCustoms={};tplUsed=null;tplNote='';eventSheet(draft)}
+    eventSheet({...draft,title:t.title||draft.title,time:t.time||'',where:t.where||'',me:t.me||draft.me,msg:t.msg||defMsg()});setTimeout(()=>{const d=$('eDate');if(d&&!d.value)d.focus()},50)}
+  else if(a==='tplClear'){draft={id:'',title:$('eTitle').value,date:$('eDate').value,time:$('eTime').value,where:$('eWhere').value,me:$('eMe').dataset.v,msg:$('eMsg').value};pendingGuests=[...bulkBase];pendingCustoms={};tplUsed=null;tplNote='';eventSheet(draft)}
   else if(a==='delTpl'){if(t.dataset.sure){S.templates=TPL().filter(x=>x.id!==id);if(tplUsed===id){pendingGuests=[...bulkBase];pendingCustoms={};tplUsed=null;tplNote=''}save();if(TPL().length)t.closest('.tpl').remove();else eventSheet(draft)}else{t.dataset.sure=1;t.textContent='Sure?'}}
   else if(a==='editEvent')eventSheet(E());
   else if(a==='openEvent'){cur=id;view='event';filter='all';render();scrollTo(0,0)}
@@ -621,8 +777,9 @@ document.addEventListener('click',async ev=>{
   else if(a==='rsvp'){const e=E(),g=e.guests[id];g.st=g.st===t.dataset.s?'sent':t.dataset.s;plusOf(e,id).forEach(x=>e.guests[x].st=g.st);save();render()}
   else if(a==='rmPlus'){const e=E();delete e.guests[id];cleanupExt(id);save();render()}
   else if(a==='send'){
-    const e=E(),p=P(id),via=t.dataset.via,ok=await copy(msgFor(e,p));
-    if(e.guests[id].st==='none'){e.guests[id].st='sent';plusOf(e,id).forEach(x=>e.guests[x].st='sent');save()}
+    const e=E(),p=P(id),via=t.dataset.via,upd=!!t.dataset.upd,ok=await copy(upd?msgFor(e,p,e.updMsg||''):msgFor(e,p));
+    if(upd){e.guests[id].upd=Date.now();save()}
+    else if(e.guests[id].st==='none'){e.guests[id].st='sent';plusOf(e,id).forEach(x=>e.guests[x].st='sent');save()}
     if(via==='copy')toast(ok?'Message copied':'Copy failed. Select the message and copy it.');
     else if(via!=='sms')toast(ok?'Message copied. Paste it in the chat.':'Opening chat. Copy the message from the preview.');
     if(!$('ov').className)setTimeout(render,50);
@@ -630,13 +787,19 @@ document.addEventListener('click',async ev=>{
   else if(a==='sendAll'){const e=E();sendQ=Object.keys(e.guests).filter(k=>P(k)&&e.guests[k].st==='none'&&!isPO(e,k));sendI=0;sendSheet()}
   else if(a==='next'){const e=E(),g=e.guests[sendQ[sendI]];if(g&&g.st==='none'){g.st='sent';plusOf(e,sendQ[sendI]).forEach(x=>e.guests[x].st='sent');save()}sendI++;sendSheet()}
   else if(a==='skip'){sendI++;sendSheet()}
+  else if(a==='sendUpd')updSheet();
+  else if(a==='updWho'){const v=t.dataset.v;updSel.has(v)?updSel.delete(v):updSel.add(v);t.setAttribute('aria-pressed',updSel.has(v));updPrev()}
+  else if(a==='updPreset'){const ta=$('uMsg');ta.value=updPresets().filter(x=>tr(x[1]))[+t.dataset.v][1];updPrev();save()}
+  else if(a==='updStart'){const e=E();e.updMsg=$('uMsg').value;save();updQ=updList(e);updI=0;if(updQ.length)updStepSheet()}
+  else if(a==='updNext'){const e=E(),g=e.guests[updQ[updI]];if(g){g.upd=Date.now();save()}updI++;updStepSheet()}
+  else if(a==='updSkip'){updI++;updStepSheet()}
   else if(a==='delEvent'){if(t.dataset.sure){S.events=S.events.filter(e=>e.id!==cur);cur=null;view='events';save();render()}else{t.dataset.sure=1;t.textContent='Tap again to delete'}}
   else if(a==='delPerson'){if(t.dataset.sure){const pid=$('pForm').dataset.id;S.people=S.people.filter(p=>p.id!==pid);S.events.forEach(e=>delete e.guests[pid]);TPL().forEach(t=>{t.guests=(t.guests||[]).filter(x=>x!==pid)});save();closeSheet()}else{t.dataset.sure=1;t.textContent='Tap again to delete'}}
   else if(a==='hcImg')hcSheet();
   else if(a==='hcShare'){try{const f=new File([hcBlob],'headcount.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:E().title});else toast('Sharing isn\'t available here. Press and hold the image instead.')}catch(e){if(e.name!=='AbortError')toast('Sharing isn\'t available here. Press and hold the image instead.')}}
   else if(a==='hcCopy'){try{await navigator.clipboard.write([new ClipboardItem({'image/png':hcBlob})]);toast('Image copied')}catch(e){toast('Copy isn\'t available here. Press and hold the image instead.')}}
   else if(a==='copyList'){const e=E(),c=counts(e),line=k=>Object.keys(e.guests).filter(x=>P(x)&&e.guests[x].st===k&&!isPO(e,x)).map(x=>{const po=plusOf(e,x);return P(x).name+(po.length?' + '+po.map(y=>P(y).name).join(', '):'')}).join(', ')||'none';
-    const txt=`${e.title} (${fmtWhen(e)})\nGoing (${c.yes}): ${line('yes')}\nMaybe (${c.maybe}): ${line('maybe')}\nCan't (${c.no}): ${line('no')}\nNo reply (${c.sent+c.none}): ${[line('sent'),line('none')].filter(x=>x!=='none').join(', ')||'none'}`;
+    const txt=`${e.title} (${fmtWhen(e)})\nGoing (${c.yes+meN(e)}): ${[e.me==='yes'?(hostName()||'You'):'',line('yes')].filter(x=>x&&x!=='none').join(', ')||'none'}\nMaybe (${c.maybe+(e.me==='maybe'?1:0)}): ${[e.me==='maybe'?(hostName()||'You'):'',line('maybe')].filter(x=>x&&x!=='none').join(', ')||'none'}\nCan't (${c.no+(e.me==='no'?1:0)}): ${[e.me==='no'?(hostName()||'You'):'',line('no')].filter(x=>x&&x!=='none').join(', ')||'none'}\nNo reply (${c.sent+c.none}): ${[line('sent'),line('none')].filter(x=>x!=='none').join(', ')||'none'}`;
     toast(await copy(txt)?'Headcount copied':'Copy failed')}
   else if(a==='backup'){toast(await copy(JSON.stringify(S))?'Backup copied':'Copy failed')}
   else if(a==='doImport'){const raw=$('paste').value.trim();
@@ -661,7 +824,7 @@ document.addEventListener('submit',ev=>{
   if(f.id==='pwForm'){const v=$('pw').value;if(v){$('ov').className='';apiLoad(v)}return}
   if(f.id==='pForm'){if($('tagIn')&&tr($('tagIn').value))addTag($('tagIn').value);const v=k=>$(k).value.trim();const d={name:v('fName'),phone:v('fPhone'),ig:clean(v('fIg')),snap:clean(v('fSnap')),tags:v('fTags').split(',').map(s=>s.trim()).filter(Boolean)};
     if(f.dataset.id)Object.assign(P(f.dataset.id),d);else S.people.push({id:uid(),...d});save();closeSheet()}
-  if(f.id==='eForm'){const v=k=>$(k).value.trim();const d={title:v('eTitle'),date:v('eDate'),time:v('eTime'),where:v('eWhere'),msg:$('eMsg').value||DEF_MSG};
+  if(f.id==='eForm'){const v=k=>$(k).value.trim();const d={title:v('eTitle'),date:v('eDate'),time:v('eTime'),where:v('eWhere'),me:$('eMe').dataset.v||undefined,msg:$('eMsg').value||defMsg()};
     if(f.dataset.id){Object.assign(E(),d);save();closeSheet()}else{const e={id:uid(),guests:{},...d};pendingGuests.forEach(id=>{if(P(id)){e.guests[id]={st:'none'}}});const had=pendingGuests.length;pendingGuests=[];pendingCustoms={};tplUsed=null;tplNote='';bulkBase=[];S.events.push(e);cur=e.id;view='event';save();if(had){closeSheet()}else{render();guestSheet()}}}
 });
 document.addEventListener('input',ev=>{
@@ -669,11 +832,15 @@ document.addEventListener('input',ev=>{
   if(t.dataset.sel){t.checked?sel.add(t.dataset.sel):sel.delete(t.dataset.sel);const y=scrollY;render();scrollTo(0,y);return}
   if(t.id==='pSearch'){q=t.value;const pos=t.selectionStart;render();const n=$('pSearch');n.focus();n.setSelectionRange(pos,pos)}
   if(t.closest&&t.closest('#eForm'))updEPrev();
+  if(t.id==='defMsgIn'){S.settings={...(S.settings||{}),defMsg:t.value};save()}
+  if(t.closest&&t.closest('#presetList'))presetSync();
+  if(t.id==='hostIn'){S.settings={...(S.settings||{}),host:t.value};save()}
+  if(t.id==='uMsg'){updPrev();save()}
   if(t.id==='tSearch'){const s=t.value.toLowerCase();for(const l of $('tList').children)l.style.display=l.dataset.s.includes(s)?'':'none'}
   if(t.id==='gSearch')pickFilter();
   if(t.id==='tagIn')tagSug();
   if(t.closest&&t.closest('#gList'))pickCount();
-  if(t.id==='msgBox'){const e=E();e.msg=t.value;const p=Object.keys(e.guests).map(P).filter(Boolean)[0]||{name:'Alex'};$('msgPrev').textContent=msgFor(e,p,e.msg||DEF_MSG);save()}
+  if(t.id==='msgBox'){const e=E();e.msg=t.value;const p=Object.keys(e.guests).map(P).filter(Boolean)[0]||{name:'Alex'};$('msgPrev').textContent=msgFor(e,p,e.msg||defMsg());save()}
 });
 document.addEventListener('focusin',ev=>{if(ev.target.id==='tagIn')tagSug()});
 document.addEventListener('focusout',ev=>{if(ev.target.id==='tagIn')setTimeout(()=>{const a=document.activeElement;if(a&&(a.id==='tagIn'||a.closest&&a.closest('#tagSug')))return;if($('tagSug'))$('tagSug').innerHTML=''},180)});
@@ -683,6 +850,13 @@ document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&$('ov').className
     else if(ev.key==='Backspace'&&!i.value){const last=[...$('tagChips').children].pop();if(last){ev.preventDefault();if(last.classList.contains('armed')){last.remove();tagSync();tagSug()}else{disarm();last.classList.add('armed')}}}
     else if(ev.key==='ArrowDown'||ev.key==='ArrowUp'){const ss=[...$('tagSug').querySelectorAll('.sug')];if(!ss.length)return;ev.preventDefault();let k=ss.findIndex(x=>x.classList.contains('hi'));ss.forEach(x=>x.classList.remove('hi'));k=(k+(ev.key==='ArrowDown'?1:-1)+ss.length)%ss.length;ss[k].classList.add('hi')}
     else disarm()}});
+applyTheme();
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme)}catch(x){}
+const hosted=!window.claude&&/^https?:$/.test(location.protocol);
+if(hosted){const l=document.createElement('link');l.rel='manifest';l.href='/manifest.webmanifest';document.head.appendChild(l);
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{})}
+window.addEventListener('beforeinstallprompt',ev=>{ev.preventDefault();bip=ev});
+window.addEventListener('appinstalled',()=>{bip=null;toast('Installed. Open Guest List from your home screen.')});
 load();
 }
 </script>
